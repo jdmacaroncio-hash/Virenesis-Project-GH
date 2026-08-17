@@ -1,0 +1,47 @@
+name: BigQuery Validate
+
+on:
+  workflow_dispatch:
+
+jobs:
+  validate-bigquery:
+    runs-on: ubuntu-latest
+    env:
+      GCP_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_LOCATION: ${{ vars.GCP_LOCATION }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Write GCP credentials file
+        shell: bash
+        run: |
+          if [ -z "$GCP_SERVICE_ACCOUNT_JSON" ]; then
+            echo "GCP_SERVICE_ACCOUNT_JSON secret is missing"
+            exit 1
+          fi
+          printf '%s' "$GCP_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/gcp-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gcp-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Validate Python syntax
+        run: |
+          python -m py_compile scripts/bigquery_connector.py
+
+      - name: Run BigQuery connector
+        run: |
+          python scripts/bigquery_connector.py \
+            --project-id "$GCP_PROJECT_ID" \
+            --sql-dir dags/sql \
+            --location "$GCP_LOCATION"
