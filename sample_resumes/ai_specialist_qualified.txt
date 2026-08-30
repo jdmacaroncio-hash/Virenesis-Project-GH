@@ -1,0 +1,29 @@
+Dr. Elena Rostova
+elena.rostova@example.com | +1 (555) 456-7890 | Boston, MA
+GitHub: github.com/elena-ai | Google Scholar: scholar.google.com/elena-rostova
+
+PROFESSIONAL SUMMARY
+Senior AI & Machine Learning Specialist with 5+ years of experience architecting and deploying cutting-edge Generative AI, Large Language Models (LLMs), RAG pipelines, and autonomous multi-agent systems. Expert in PyTorch, Hugging Face Transformers, Vector Databases (Pinecone/Chroma), and production MLOps. Delivered 6 enterprise GenAI systems with 99.4% task accuracy and reduced hallucination rates by 60%.
+
+TECHNICAL PROFICIENCIES
+• Frameworks & Models: PyTorch, TensorFlow, Hugging Face Transformers, LangChain, LlamaIndex, vLLM, OpenAI API
+• Architectures: RAG (Retrieval-Augmented Generation), Fine-tuning (LoRA/QLoRA), Autonomous Agents, Embedding Search
+• Vector Databases & Stores: Chroma, Pinecone, Qdrant, Milvus, Redis
+• MLOps & Backend: Python, FastAPI, Docker, Kubernetes, Triton Inference Server, MLflow, CI/CD
+• Focus Areas: NLP, Model Alignment, Semantic Search, Autonomous Problem Solving
+
+EXPERIENCE
+Lead AI Research Engineer | Cognitive Dynamics AI (2022 – Present)
+• Architected enterprise RAG pipeline handling 100k+ daily semantic queries with sub-150ms latency using PyTorch, FastAPI, and Pinecone.
+• Fine-tuned open-source 70B LLMs using QLoRA and DPO, achieving state-of-the-art domain benchmark accuracy while reducing compute costs by 50%.
+• Designed autonomous multi-agent workflows for automated financial and legal document synthesis with LangChain.
+• Led research-to-production lifecycle, mentoring 6 junior ML engineers on ethical AI and model guardrails.
+
+Machine Learning Engineer | NeuroTech Solutions (2020 – 2022)
+• Developed deep learning models for biomedical NLP classification using Hugging Face Transformers.
+• Built automated CI/CD evaluation pipelines with MLflow and Docker.
+
+EDUCATION & HONORS
+• Ph.D. in Computer Science (Artificial Intelligence Focus) | Massachusetts Institute of Technology (MIT) (2016 – 2020)
+• B.S. in Applied Mathematics | University of Washington (2012 – 2016)
+• 3 First-Author Papers published in NeurIPS and ACL

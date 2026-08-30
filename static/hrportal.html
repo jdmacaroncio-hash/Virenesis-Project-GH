@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <script src="/static/env-config.js"></script>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Ecosystem Portal | Virenesis Technologies</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            virenesis: {
+              base: '#0b1120',
+              surface: '#0f172a',
+              card: '#131d33',
+              border: 'rgba(255, 255, 255, 0.08)',
+            },
+            cyan: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/virenesis_icon_logo.png">
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; transform: scale(0.98); }
+      50% { opacity: 0.9; transform: scale(1.02); }
+    }
+    .intro-emblem-glow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-200 min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased virenesis-grid-bg">
+  
+  <!-- Cinematic Introduction Splash Overlay -->
+  <div id="intro-splash" class="fixed inset-0 z-50 bg-[#060a12] flex flex-col items-center justify-center transition-all duration-700 select-none overflow-hidden cursor-pointer" onclick="dismissIntroSplash()">
+    <!-- Grid & Radial Glow -->
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.14)_0%,rgba(6,10,18,0.98)_70%)] pointer-events-none"></div>
+    <div class="absolute inset-0 virenesis-grid-bg opacity-40 pointer-events-none"></div>
+    
+    <!-- Intro Centerpiece Content -->
+    <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-xl space-y-6">
+      
+      <!-- Ambient Emblem Icon with Pulse Animation -->
+      <div id="intro-logo-container" class="relative group">
+        <div class="absolute -inset-3 bg-gradient-to-r from-cyan-500/40 via-blue-500/30 to-teal-400/40 rounded-3xl blur-2xl opacity-75 intro-emblem-glow"></div>
+        <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#0a0f1d] border-2 border-cyan-500/50 flex items-center justify-center shadow-2xl shadow-cyan-500/30 transform transition-all duration-500">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Emblem" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" />
+        </div>
+      </div>
+
+      <!-- Typography Sequence -->
+      <div class="space-y-2">
+        <!-- Sub-tag initialization -->
+        <div class="flex items-center justify-center space-x-2 text-xs font-mono text-cyan-400">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          <span class="tracking-widest uppercase text-[11px] font-semibold">SYS.INITIALIZATION // HR ECOSYSTEM</span>
+        </div>
+
+        <!-- Brand Name Reveal with Glow -->
+        <h1 id="intro-brand-title" class="text-4xl sm:text-6xl font-sans font-black tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-cyan-400 uppercase drop-shadow-[0_0_25px_rgba(6,182,212,0.4)]">
+          VIRENESIS
+        </h1>
+
+        <!-- Welcome Message Reveal -->
+        <div class="pt-1">
+          <p id="intro-welcome-text" class="text-base sm:text-lg font-mono font-bold text-slate-100 tracking-wider uppercase">
+            Welcome to HR Portal
+          </p>
+          <p class="text-[11px] font-mono text-slate-400 mt-1">
+            Enterprise Talent & Workforce Operations Hub
+          </p>
+        </div>
+      </div>
+
+      <!-- Decryption / Loading Bar -->
+      <div class="w-64 sm:w-80 space-y-2 pt-2">
+        <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+          <div id="intro-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-teal-400 rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span id="intro-status-label">INITIALIZING...</span>
+          <span id="intro-percentage-label">0%</span>
+        </div>
+      </div>
+
+      <!-- Skip Button -->
+      <div class="pt-1">
+        <span class="inline-flex items-center space-x-1 px-3 py-1 rounded-md bg-slate-900/80 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-cyan-300 border border-slate-800 transition">
+          <span>Click anywhere to Enter</span>
+          <span>→</span>
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Subtle Technical Circuit Atmosphere -->
+  <div class="virenesis-atmosphere"></div>
+
+  <!-- Engineered Header -->
+  <header class="relative z-10 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-xl sticky top-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between py-3">
+      
+      <!-- Brand & Product Title (Virenesis Official Hub Standard) -->
+      <a href="/hrportal" class="flex items-center space-x-3 group">
+        <div class="relative w-9 h-9 rounded-xl overflow-hidden bg-[#0a0f1d] flex items-center justify-center border border-cyan-500/30 group-hover:border-cyan-400 transition-colors shadow-md shadow-cyan-950/50">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-6 h-6 object-contain" />
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm font-sans tracking-widest font-bold text-slate-100 uppercase group-hover:text-cyan-300 transition-colors">
+              Virenesis
+            </span>
+            <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/50">
+              HR // ECOSYSTEM
+            </span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-500 hidden sm:block">
+            Enterprise Human Resource Operations Portal
+          </span>
+        </div>
+      </a>
+
+      <!-- Header Navigation & Status -->
+      <div class="flex items-center space-x-3 font-mono text-xs">
+        <a href="/hrportal/talentairflow" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span>TalentAirflow Pipeline</span>
+        </a>
+        <a href="/hrportal/applicationform" target="_blank" class="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>Apply Form Link</span>
+        </a>
+        <div class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-400 text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>SYS.ONLINE</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    
+    <!-- Hero / System Intro Banner -->
+    <div class="tech-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+      <div class="max-w-3xl space-y-3">
+        <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/20 font-mono text-[11px] text-cyan-400 font-semibold">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>CENTRALIZED HUMAN RESOURCE & WORKFORCE MANAGEMENT</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Virenesis HR Ecosystem Portal
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed font-sans">
+          Integrated hub managing the entire talent lifecycle across Virenesis Technologies: autonomous AI recruitment screening, employee verification, onboarding compliance, and workforce operations.
+        </p>
+      </div>
+
+      <!-- Quick Metrics Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-800/80 font-mono">
+        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">Active Modules</div>
+          <div class="text-lg font-bold text-cyan-400 mt-0.5">1 / 6 Modules</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">Candidate Pipeline</div>
+          <div id="stat-total-candidates" class="text-lg font-bold text-white mt-0.5">12 Applicants</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">Onboarded Staff</div>
+          <div id="stat-onboarded-count" class="text-lg font-bold text-emerald-400 mt-0.5">2 Verified</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">System Status</div>
+          <div class="text-lg font-bold text-emerald-400 mt-0.5 flex items-center space-x-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>OPERATIONAL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR DATA MODULES GRID -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i data-lucide="grid" class="w-4 h-4 text-cyan-400"></i>
+          <h2 class="text-xs font-mono font-bold text-white uppercase tracking-wider">HR Data & Ecosystem Directory</h2>
+        </div>
+        <span class="text-[11px] font-mono text-slate-400">v1.0.0 Enterprise Edition</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- MODULE 1: TalentAirflow (ACTIVE) -->
+        <div class="tech-card rounded-xl p-5 flex flex-col justify-between border-cyan-500/40 hover:border-cyan-400/80 transition group relative overflow-hidden bg-gradient-to-b from-cyan-950/20 to-transparent">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 group-hover:scale-105 transition shadow-lg shadow-cyan-500/20">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center space-x-1 animate-pulse">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                <span>ACTIVE // OPERATIONAL</span>
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">TalentAirflow</h3>
+              <p class="text-[11px] font-mono text-cyan-400 font-medium">Autonomous AI Recruitment & Evaluation Pipeline</p>
+            </div>
+
+            <p class="text-xs text-slate-300 font-sans leading-relaxed">
+              5-Stage recruitment intelligence system: AI resume parsing, candidate scoring, automated Google Meet interview dispatch, 30-question technical examinations, automated reference checks, and executive dossiers.
+            </p>
+
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5 font-mono text-[11px]">
+              <div class="text-slate-400 flex items-center space-x-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Real-time Google Sheets Sync</span>
+              </div>
+              <div class="text-slate-400 flex items-center space-x-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>n8n Webhook & Notification Engine</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80 space-y-2">
+            <a href="/hrportal/talentairflow" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 px-4 rounded-lg font-mono text-xs uppercase tracking-wider transition shadow-lg shadow-cyan-500/20 flex items-center justify-center space-x-2">
+              <span>Launch TalentAirflow</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-1 pt-1">
+              <a href="/hrportal/applicationform" target="_blank" class="hover:text-cyan-300 transition">Apply Form →</a>
+              <a href="/hrportal/talentairflow/job-requirements" class="hover:text-cyan-300 transition">Role Criteria →</a>
+              <a href="/hrportal/talentairflow/answer-keys" class="hover:text-cyan-300 transition">Answer Keys →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODULE 2: Employee Records & Directory (DEACTIVATED) -->
+        <div class="tech-card rounded-xl p-5 flex flex-col justify-between opacity-75 border-slate-800 hover:border-slate-700 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                DEACTIVATED (IN DEV)
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-bold text-white">Employee Records</h3>
+              <p class="text-[11px] font-mono text-slate-500">Master Directory & Personnel Information</p>
+            </div>
+
+            <p class="text-xs text-slate-400 font-sans leading-relaxed">
+              Central database for active personnel: employee IDs, contract terms, department mappings, official emails, emergency contacts, hardware inventory assignments, and historical promotion records.
+            </p>
+
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5 font-mono text-[11px] text-slate-500">
+              <div>• Departmental Hierarchy Tree</div>
+              <div>• Employee Role Profiles</div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80">
+            <button disabled class="w-full bg-slate-900 border border-slate-800 text-slate-500 font-semibold py-2.5 px-4 rounded-lg font-mono text-xs flex items-center justify-center space-x-1.5 cursor-not-allowed opacity-60">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Module Deactivated</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODULE 3: Onboarding Documents & Compliance (DEACTIVATED) -->
+        <div class="tech-card rounded-xl p-5 flex flex-col justify-between opacity-75 border-slate-800 hover:border-slate-700 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+                <i data-lucide="file-check" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                DEACTIVATED (IN DEV)
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-bold text-white">Onboarding Documents</h3>
+              <p class="text-[11px] font-mono text-slate-500">Statutory Compliance & Digital Contracts</p>
+            </div>
+
+            <p class="text-xs text-slate-400 font-sans leading-relaxed">
+              Digital repository for new hire compliance: Philippine statutory numbers (SSS, PhilHealth, Pag-IBIG, TIN/BIR), signed Non-Disclosure Agreements (NDA), remote equipment provisioning, and contract signatures.
+            </p>
+
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5 font-mono text-[11px] text-slate-500">
+              <div>• Government Mandated Benefits Check</div>
+              <div>• Direct Deposit / Payroll Routing</div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80">
+            <button disabled class="w-full bg-slate-900 border border-slate-800 text-slate-500 font-semibold py-2.5 px-4 rounded-lg font-mono text-xs flex items-center justify-center space-x-1.5 cursor-not-allowed opacity-60">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Module Deactivated</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODULE 4: Position Status & Headcount Planning (DEACTIVATED) -->
+        <div class="tech-card rounded-xl p-5 flex flex-col justify-between opacity-75 border-slate-800 hover:border-slate-700 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                DEACTIVATED (IN DEV)
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-bold text-white">Position Status</h3>
+              <p class="text-[11px] font-mono text-slate-500">Headcount Capacity & Open Requisitions</p>
+            </div>
+
+            <p class="text-xs text-slate-400 font-sans leading-relaxed">
+              Strategic workforce planning dashboard: active open roles, filled vs vacant quotas, departmental budget limits, recruiter hiring velocity metrics, and projected hiring schedules for engineering teams.
+            </p>
+
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5 font-mono text-[11px] text-slate-500">
+              <div>• 5 Active Job Descriptions Loaded</div>
+              <div>• Department Head Approval Matrix</div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80">
+            <button disabled class="w-full bg-slate-900 border border-slate-800 text-slate-500 font-semibold py-2.5 px-4 rounded-lg font-mono text-xs flex items-center justify-center space-x-1.5 cursor-not-allowed opacity-60">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Module Deactivated</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODULE 5: Performance & Appraisal Matrix (DEACTIVATED) -->
+        <div class="tech-card rounded-xl p-5 flex flex-col justify-between opacity-75 border-slate-800 hover:border-slate-700 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                DEACTIVATED (IN DEV)
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-bold text-white">Performance Matrix</h3>
+              <p class="text-[11px] font-mono text-slate-500">Quarterly OKRs & Engineering Progression</p>
+            </div>
+
+            <p class="text-xs text-slate-400 font-sans leading-relaxed">
+              Performance appraisal framework: technical competency levels (L1-L6), quarterly goal tracking, peer review cycles, 360-degree feedback, and merit compensation recommendations.
+            </p>
+
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5 font-mono text-[11px] text-slate-500">
+              <div>• Engineering Career Ladders</div>
+              <div>• Quarterly KPI Progressions</div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80">
+            <button disabled class="w-full bg-slate-900 border border-slate-800 text-slate-500 font-semibold py-2.5 px-4 rounded-lg font-mono text-xs flex items-center justify-center space-x-1.5 cursor-not-allowed opacity-60">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Module Deactivated</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODULE 6: Payroll & Compensation Ledger (DEACTIVATED) -->
+        <div class="tech-card rounded-xl p-5 flex flex-col justify-between opacity-75 border-slate-800 hover:border-slate-700 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+                <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                DEACTIVATED (IN DEV)
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-bold text-white">Payroll & Compensation</h3>
+              <p class="text-[11px] font-mono text-slate-500">Disbursement Ledger & Tax Withholding</p>
+            </div>
+
+            <p class="text-xs text-slate-400 font-sans leading-relaxed">
+              Compensation engine: semi-monthly payroll disbursements, BIR withholding tax calculations, 13th month prorations, leave encashments, and automated PDF payslip generation.
+            </p>
+
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5 font-mono text-[11px] text-slate-500">
+              <div>• Semi-Monthly Cutoff Schedules</div>
+              <div>• Automatic Tax Deductions</div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80">
+            <button disabled class="w-full bg-slate-900 border border-slate-800 text-slate-500 font-semibold py-2.5 px-4 rounded-lg font-mono text-xs flex items-center justify-center space-x-1.5 cursor-not-allowed opacity-60">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Module Deactivated</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Frozen Technical Footer (Virenesis Standard) -->
+  <footer class="sticky bottom-0 z-30 border-t border-slate-800/90 bg-[#050811]/95 backdrop-blur-xl py-4 sm:py-5 text-xs font-mono text-slate-500 shadow-2xl shadow-black/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-7 h-7 rounded-lg bg-[#0a0f1d] border border-cyan-500/30 flex items-center justify-center">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-4 h-4 object-contain" />
+        </div>
+        <div class="flex flex-col text-left">
+          <span class="text-xs font-sans font-bold tracking-wider text-slate-200 uppercase">Virenesis Technologies</span>
+          <span class="text-[10px] text-slate-500">Enterprise HR Ecosystem & Autonomous Intelligence</span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 text-xs font-mono text-cyan-400/90">
+        <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Engineered by Joel Macaroncio Jr.</span>
+      </div>
+
+      <div class="flex items-center space-x-4 text-xs">
+        <a href="/hrportal/talentairflow" class="text-cyan-400 hover:underline">TalentAirflow</a>
+        <span>•</span>
+        <a href="/hrportal/applicationform" target="_blank" class="text-slate-400 hover:text-white transition">Apply Form</a>
+        <span>•</span>
+        <a href="/hrportal/talentairflow/job-requirements" class="text-slate-400 hover:text-white transition">Role Qualifications</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/hrportal.js"></script>
+</body>
+</html>

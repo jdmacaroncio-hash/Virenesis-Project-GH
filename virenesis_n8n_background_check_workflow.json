@@ -1,0 +1,133 @@
+{
+  "name": "Virenesis Recruitment - Background Check Reference Verification (5-Question Questionnaire) Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "virenesis-background-check-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "Background Check Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        320
+      ],
+      "webhookId": "virenesis-background-check-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract incoming candidate background check references\nconst payload = $input.first().json.body || $input.first().json;\n\nconst candidateName = payload.candidate_name || 'Candidate';\nconst candidateEmail = payload.candidate_email || '';\nconst candidateId = payload.candidate_id || '';\nconst candidatePosition = payload.candidate_position || payload.position_applied || 'Engineering Role';\nconst references = Array.isArray(payload.references) ? payload.references : [];\n\nconst baseUrl = 'http://localhost:8000';\nconst items = [];\n\nreferences.forEach((ref, index) => {\n  const refName = ref.name || `Reference ${index + 1}`;\n  const refEmail = ref.email || '';\n  const refPhone = ref.phone || '';\n  const refCompany = ref.company || '';\n  const relationship = ref.relationship || 'Professional Colleague';\n\n  const queryName = encodeURIComponent(candidateName);\n  const queryPos = encodeURIComponent(candidatePosition);\n  const queryRef = encodeURIComponent(refName);\n  const queryCid = encodeURIComponent(candidateId);\n  const questionnaireUrl = `${baseUrl}/reference-check?cid=${queryCid}&candidate_name=${queryName}&position=${queryPos}&ref_name=${queryRef}`;\n\n  const emailSubject = `Confidential Character Reference Request for ${candidateName} (${candidatePosition}) - Virenesis Technologies`;\n\n  const emailBodyHtml = `\n<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;\">\n  <div style=\"text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 20px;\">\n    <h2 style=\"color: #0f172a; margin: 0; font-size: 22px;\">VIRENESIS TECHNOLOGIES</h2>\n    <p style=\"color: #0284c7; font-weight: bold; margin: 4px 0 0 0; font-size: 13px; text-transform: uppercase;\">Confidential Reference Verification</p>\n  </div>\n\n  <p style=\"font-size: 15px;\">Dear <b>${refName}</b>,</p>\n\n  <p style=\"font-size: 14px;\"><b>${candidateName}</b> is currently in the final stages of the hiring process for the position of <b>${candidatePosition}</b> at Virenesis Technologies and has listed you as a professional character reference (${relationship} at ${refCompany}).</p>\n\n  <p style=\"font-size: 14px;\">We would greatly appreciate 2-3 minutes of your time to complete our brief <b>5-question confidential reference questionnaire</b> regarding the candidate's previous work ethic, technical competence, integrity, teamwork, and rehire recommendation.</p>\n\n  <div style=\"text-align: center; margin: 28px 0;\">\n    <a href=\"${questionnaireUrl}\" style=\"display: inline-block; background: #0284c7; color: #ffffff; text-decoration: none; padding: 14px 28px; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.3);\">\n      📝 Complete 5-Question Reference Check\n    </a>\n  </div>\n\n  <p style=\"font-size: 12px; color: #64748b; word-break: break-all;\">\n    Direct link: <a href=\"${questionnaireUrl}\" style=\"color: #0284c7;\">${questionnaireUrl}</a>\n  </p>\n\n  <p style=\"font-size: 12px; color: #94a3b8; font-style: italic;\">\n    Note: All responses are strictly confidential and will only be reviewed by our executive hiring committee.\n  </p>\n\n  <hr style=\"border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;\">\n\n  <p style=\"font-size: 13px; color: #475569; margin-bottom: 4px;\">\n    Thank you for your support,<br>\n    <b>Virenesis Talent Acquisition Team</b><br>\n    <span style=\"color: #94a3b8; font-size: 12px;\">Coordinator: jd.macaroncio@gmail.com</span>\n  </p>\n</div>\n`;\n\n  const emailBodyText = `Dear ${refName},\n\n${candidateName} is being considered for the ${candidatePosition} position at Virenesis Technologies and has listed you as a professional character reference.\n\nPlease take 2-3 minutes to complete our 5-question confidential reference questionnaire:\n${questionnaireUrl}\n\nThank you for your assistance.\n\nBest regards,\nVirenesis Talent Acquisition Team\nCoordinator: jd.macaroncio@gmail.com`;\n\n  items.push({\n    candidate_id: candidateId,\n    candidate_name: candidateName,\n    candidate_email: candidateEmail,\n    candidate_position: candidatePosition,\n    reference_index: index + 1,\n    reference_name: refName,\n    reference_email: refEmail,\n    reference_phone: refPhone,\n    reference_company: refCompany,\n    relationship: relationship,\n    questionnaire_url: questionnaireUrl,\n    email_subject: emailSubject,\n    email_body_html: emailBodyHtml,\n    email_body_text: emailBodyText,\n    dispatched_at: new Date().toISOString()\n  });\n});\n\nreturn items.map(item => ({ json: item }));"
+      },
+      "id": "22222222-3333-4444-5555-666666666666",
+      "name": "Generate Reference Questionnaire Links & Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33333333-4444-5555-6666-777777777777",
+              "name": "email_status",
+              "value": "REFERENCE_QUESTIONNAIRE_DISPATCHED",
+              "type": "string"
+            },
+            {
+              "id": "44444444-5555-6666-7777-888888888888",
+              "name": "recipient",
+              "value": "={{ $json.reference_email }}",
+              "type": "string"
+            },
+            {
+              "id": "55555555-6666-7777-8888-999999999999",
+              "name": "interviewer_cc",
+              "value": "jd.macaroncio@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33333333-4444-5555-6666-777777777777",
+      "name": "Prepare Reference Dispatch Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"event\": \"BACKGROUND_CHECK_REFERENCE_EMAILS_DISPATCHED\",\n  \"candidate_name\": \"{{ $('Generate Reference Questionnaire Links & Emails').first().json.candidate_name }}\",\n  \"references_count\": {{ $('Generate Reference Questionnaire Links & Emails').all().length }},\n  \"message\": \"Background check reference questionnaires generated and prepared for delivery.\",\n  \"timestamp\": \"{{ $now.toISO() }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "66666666-7777-8888-9999-000000000000",
+      "name": "Respond - References Dispatched (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Background Check Webhook": {
+      "main": [
+        [
+          {
+            "node": "Generate Reference Questionnaire Links & Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Reference Questionnaire Links & Emails": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reference Dispatch Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reference Dispatch Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond - References Dispatched (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "f7a8b9c0-d1e2-3456-fabc-789012345678",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "srv1410461-hstgr"
+  }
+}

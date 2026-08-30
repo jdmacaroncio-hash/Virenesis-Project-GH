@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <script src="/static/env-config.js"></script>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Reference Questionnaire | Virenesis Technologies</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            virenesis: {
+              base: '#0b1120',
+              surface: '#0f172a',
+              card: '#131d33',
+              border: 'rgba(255, 255, 255, 0.08)',
+            },
+            cyan: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/virenesis_icon_logo.png">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .ref-option {
+      transition: all 0.15s ease-in-out;
+    }
+    .ref-option:hover {
+      background-color: rgba(15, 23, 42, 0.95);
+      border-color: rgba(6, 182, 212, 0.4);
+    }
+    .ref-option input[type="radio"]:checked + div {
+      color: #22d3ee;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-200 min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased virenesis-grid-bg">
+  
+  <div class="virenesis-atmosphere"></div>
+
+  <!-- Header -->
+  <header class="relative z-20 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-xl sticky top-0">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between py-3">
+      <!-- Brand & Page Title (Reference Verification Display) -->
+      <div class="flex items-center space-x-3">
+        <div class="relative w-9 h-9 rounded-xl overflow-hidden bg-[#0a0f1d] flex items-center justify-center border border-cyan-500/30 shadow-md shadow-cyan-950/50">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-6 h-6 object-contain" />
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm font-sans tracking-widest font-bold text-slate-100 uppercase">
+              Virenesis
+            </span>
+            <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/50">
+              HR // VERIFICATION
+            </span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-500 hidden sm:block">
+            Confidential Character Reference Check
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 text-xs font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1.5 rounded-lg">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span>SECURE & CONFIDENTIAL</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <div id="questionnaire-container" class="space-y-6">
+      
+      <!-- Top Overview Box -->
+      <div class="tech-card rounded-2xl p-6 sm:p-8 space-y-3">
+        <div class="flex items-center space-x-2 text-xs font-mono text-cyan-400">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span>EMPLOYMENT & CHARACTER INQUIRY</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          Professional Reference Questionnaire
+        </h1>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          You have been listed as a professional character reference for candidate <b id="display-candidate-name" class="text-cyan-400">Candidate</b> regarding their application for the <b id="display-position" class="text-white">Position</b> role at Virenesis Technologies.
+        </p>
+        <p class="text-[11px] text-slate-500">
+          Please answer the 5 brief questions below. Your responses are confidential and used solely for hiring evaluation.
+        </p>
+      </div>
+
+      <!-- Main Form -->
+      <form id="reference-form" onsubmit="submitReferenceCheck(event)" class="space-y-6">
+
+        <!-- Reference Verifier Info -->
+        <div class="tech-card rounded-xl p-5 space-y-4">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 flex items-center space-x-2">
+            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+            <span>Your Information</span>
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1">YOUR FULL NAME *</label>
+              <input type="text" id="ref-name" required
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-lg px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1">RELATIONSHIP WITH CANDIDATE *</label>
+              <input type="text" id="ref-relationship" required placeholder="e.g. Direct Manager, Lead Architect"
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-lg px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="tech-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold bg-[#0b1120] text-cyan-400 px-2 py-0.5 rounded border border-slate-800">Q1</span>
+            <span class="text-[10px] font-mono text-slate-500 uppercase">RELIABILITY & WORK ETHIC</span>
+          </div>
+          <p class="text-xs font-medium text-slate-100">
+            1. How would you evaluate the candidate's reliability, punctuality, and overall commitment to project deadlines?
+          </p>
+          <div class="space-y-2 text-xs">
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q1" value="Consistently dependable, punctual, and highly committed" required class="text-cyan-500">
+              <div class="text-slate-300">Consistently dependable, punctual, and highly committed (Top 10%)</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q1" value="Reliable, meets standard delivery and attendance expectations" class="text-cyan-500">
+              <div class="text-slate-300">Reliable, meets standard delivery and attendance expectations</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q1" value="Occasional delays but communicates proactively" class="text-cyan-500">
+              <div class="text-slate-300">Occasional delays but communicates proactively</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q1" value="Inconsistent punctuality or reliability issues observed" class="text-cyan-500">
+              <div class="text-slate-300">Inconsistent punctuality or reliability issues observed</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="tech-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold bg-[#0b1120] text-cyan-400 px-2 py-0.5 rounded border border-slate-800">Q2</span>
+            <span class="text-[10px] font-mono text-slate-500 uppercase">TECHNICAL COMPETENCE</span>
+          </div>
+          <p class="text-xs font-medium text-slate-100">
+            2. How would you rate the candidate's technical skills, problem-solving capability, and quality of work?
+          </p>
+          <div class="space-y-2 text-xs">
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q2" value="Exceeds technical expectations, writes clean and scalable solutions" required class="text-cyan-500">
+              <div class="text-slate-300">Exceeds technical expectations, writes clean and scalable solutions</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q2" value="Solid technical capability, independently solves complex issues" class="text-cyan-500">
+              <div class="text-slate-300">Solid technical capability, independently solves complex issues</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q2" value="Adequate technical foundation, requires occasional guidance" class="text-cyan-500">
+              <div class="text-slate-300">Adequate technical foundation, requires occasional guidance</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q2" value="Struggled with technical requirements or execution quality" class="text-cyan-500">
+              <div class="text-slate-300">Struggled with technical requirements or execution quality</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="tech-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold bg-[#0b1120] text-cyan-400 px-2 py-0.5 rounded border border-slate-800">Q3</span>
+            <span class="text-[10px] font-mono text-slate-500 uppercase">INTEGRITY & CONDUCT</span>
+          </div>
+          <p class="text-xs font-medium text-slate-100">
+            3. Did the candidate consistently demonstrate honesty, integrity, and strict adherence to workplace confidentiality?
+          </p>
+          <div class="space-y-2 text-xs">
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q3" value="Exemplary integrity and professional conduct at all times" required class="text-cyan-500">
+              <div class="text-slate-300">Exemplary integrity and professional conduct at all times</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q3" value="Trustworthy and respectful in all professional interactions" class="text-cyan-500">
+              <div class="text-slate-300">Trustworthy and respectful in all professional interactions</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q3" value="Satisfactory conduct with no recorded compliance issues" class="text-cyan-500">
+              <div class="text-slate-300">Satisfactory conduct with no recorded compliance issues</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q3" value="Concerns noted regarding professionalism or trust" class="text-cyan-500">
+              <div class="text-slate-300">Concerns noted regarding professionalism or trust</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="tech-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold bg-[#0b1120] text-cyan-400 px-2 py-0.5 rounded border border-slate-800">Q4</span>
+            <span class="text-[10px] font-mono text-slate-500 uppercase">TEAMWORK & COLLABORATION</span>
+          </div>
+          <p class="text-xs font-medium text-slate-100">
+            4. How effectively did the candidate communicate and collaborate with team members and cross-functional stakeholders?
+          </p>
+          <div class="space-y-2 text-xs">
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q4" value="Exceptional communicator, supportive teammate, elevates team morale" required class="text-cyan-500">
+              <div class="text-slate-300">Exceptional communicator, supportive teammate, elevates team morale</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q4" value="Collaborates smoothly and communicates clearly" class="text-cyan-500">
+              <div class="text-slate-300">Collaborates smoothly and communicates clearly</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q4" value="Cooperative, works best independently" class="text-cyan-500">
+              <div class="text-slate-300">Cooperative, works best independently</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q4" value="Friction observed or poor communication with team members" class="text-cyan-500">
+              <div class="text-slate-300">Friction observed or poor communication with team members</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="tech-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold bg-[#0b1120] text-cyan-400 px-2 py-0.5 rounded border border-slate-800">Q5</span>
+            <span class="text-[10px] font-mono text-slate-500 uppercase">REHIRE RECOMMENDATION</span>
+          </div>
+          <p class="text-xs font-medium text-slate-100">
+            5. Would you rehire or recommend this candidate for a role with similar or greater technical responsibilities?
+          </p>
+          <div class="space-y-2 text-xs">
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q5" value="Definitely would rehire / Highest recommendation" required class="text-cyan-500">
+              <div class="text-slate-300">Definitely would rehire / Highest recommendation</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q5" value="Would rehire for appropriate technical scope" class="text-cyan-500">
+              <div class="text-slate-300">Would rehire for appropriate technical scope</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q5" value="Would consider rehiring with specific conditions" class="text-cyan-500">
+              <div class="text-slate-300">Would consider rehiring with specific conditions</div>
+            </label>
+            <label class="ref-option border border-slate-800 bg-[#0b1120]/70 rounded-lg p-3 cursor-pointer flex items-center space-x-3">
+              <input type="radio" name="q5" value="Would not rehire or recommend for this position" class="text-cyan-500">
+              <div class="text-slate-300">Would not rehire or recommend for this position</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Optional Additional Comments -->
+        <div class="tech-card rounded-xl p-5 space-y-2 font-mono text-xs">
+          <label class="block text-slate-300 font-semibold">ADDITIONAL COMMENTS / KEY STRENGTHS (OPTIONAL):</label>
+          <textarea id="ref-comments" rows="3" placeholder="Any further feedback or notable contributions..."
+            class="w-full bg-[#0b1120] border border-slate-700 rounded-lg p-3 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="ref-submit-btn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3.5 rounded-xl font-mono text-xs uppercase tracking-wider transition shadow-lg shadow-cyan-500/25 flex items-center justify-center space-x-2">
+          <span>Submit Confidential Reference Evaluation</span>
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Success View -->
+    <div id="ref-success-view" class="hidden tech-card rounded-2xl p-8 text-center space-y-6">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400 shadow-xl shadow-emerald-500/20">
+        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <span class="mono-tag font-bold text-emerald-400">FEEDBACK RECORDED</span>
+        <h2 class="text-2xl font-bold text-white mt-2">Thank You for Your Reference!</h2>
+        <p class="text-xs text-slate-400 max-w-md mx-auto mt-2 leading-relaxed">
+          Your confidential evaluation has been securely recorded in the candidate's hiring file. We appreciate your time in supporting their evaluation at Virenesis Technologies.
+        </p>
+      </div>
+    </div>
+
+  <!-- Technical Footer (Reference Check Standard) -->
+  <footer class="relative z-10 border-t border-slate-800/80 bg-[#050811] text-slate-500 text-xs py-6 font-mono text-[11px] mt-auto">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-6 h-6 rounded-lg bg-[#0a0f1d] border border-cyan-500/30 flex items-center justify-center">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-3.5 h-3.5 object-contain" />
+        </div>
+        <span class="text-slate-300 font-sans font-semibold uppercase">Virenesis Technologies Inc.</span>
+      </div>
+      <div class="flex items-center space-x-2 text-cyan-400/90">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Confidential Professional Reference Evaluation</span>
+      </div>
+      <div class="text-slate-500 text-[10px]">
+        <span>Encrypted & Confidential Submission</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/reference-check.js"></script>
+</body>
+</html>

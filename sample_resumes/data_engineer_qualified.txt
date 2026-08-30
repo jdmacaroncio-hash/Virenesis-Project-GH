@@ -1,0 +1,29 @@
+Alex Rivera
+alex.rivera@example.com | +1 (555) 234-5678 | San Francisco, CA
+LinkedIn: linkedin.com/in/alexrivera-de | GitHub: github.com/alexrivera-de
+
+PROFESSIONAL SUMMARY
+Senior Data Engineer with 4.5+ years of experience designing, architecting, and optimizing high-throughput distributed data pipelines, cloud data warehouses, and real-time streaming architectures. Proven track record in orchestrating scalable ETL/ELT pipelines with Apache Spark, Airflow, and dbt across BigQuery and AWS/GCP cloud environments, reducing latency by 45% and saving $120,000 in monthly compute costs.
+
+CORE TECHNICAL SKILLS
+• Programming: Python, SQL, Scala, Bash
+• Data Processing & Streaming: Apache Spark, PySpark, Apache Kafka, Apache Flink, Airflow, dbt
+• Cloud & Warehousing: Google Cloud Platform (BigQuery), AWS (Redshift, S3, Glue), Snowflake, PostgreSQL
+• Infrastructure & Tools: Docker, Kubernetes, Terraform, Git, CI/CD, Agile
+
+PROFESSIONAL EXPERIENCE
+Senior Data Engineer | Nexus Analytics Corp (2022 – Present)
+• Architected and maintained enterprise-scale ELT pipelines processing 12TB+ daily data using Python, Apache Spark, and Google Cloud BigQuery.
+• Automated complex batch transformations with Airflow DAGs and dbt, improving pipeline reliability to 99.9% uptime.
+• Deployed real-time event streaming pipeline using Apache Kafka, reducing end-to-end data ingestion latency by 45%.
+• Led cross-functional collaboration with data science and analytics teams to establish company-wide data quality and governance standards.
+
+Data Engineer | CloudStream Solutions (2020 – 2022)
+• Built scalable ETL pipelines in Python and PostgreSQL, migrating legacy on-premise warehouses to Snowflake cloud.
+• Optimized complex SQL queries and partition strategies, resulting in a 35% reduction in cloud warehouse compute costs.
+• Maintained detailed technical documentation and implemented automated data testing with Great Expectations.
+
+EDUCATION & CERTIFICATIONS
+• Bachelor of Science in Computer Science | University of California, Berkeley (2016 – 2020)
+• Google Cloud Certified Professional Data Engineer (2022)
+• Databricks Certified Data Engineer Professional (2023)

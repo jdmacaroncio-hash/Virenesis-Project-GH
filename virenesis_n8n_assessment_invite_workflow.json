@@ -1,0 +1,363 @@
+{
+  "name": "Virenesis Recruitment - Interview Outcome (Passed Invite vs Failed Rejection) Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "virenesis-interview-status-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "Interview Status Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ],
+      "webhookId": "virenesis-interview-status-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and normalize incoming candidate status payload\nconst payload = $input.first().json.body || $input.first().json;\n\nconst candidate = payload.candidate || payload;\nconst candidateName = candidate.candidate_name || candidate.name || 'Candidate';\nconst candidateEmail = candidate.candidate_email || candidate.email || '';\nconst candidateId = candidate.id || candidate.candidate_id || '';\nconst positionApplied = candidate.position_applied || candidate.position || candidate.role || 'Data Engineer';\n\n// Check interview outcome and pipeline status\nconst interviewStatus = (payload.interview_status || candidate.interview_status || '').toUpperCase().trim();\nconst newStatus = (payload.new_status || candidate.status || '').toUpperCase().trim();\n\nlet outcome = 'PENDING';\nif (interviewStatus === 'PASSED' || newStatus === 'FOR_ASSESSMENT' || interviewStatus === 'FOR_ASSESSMENT') {\n  outcome = 'PASSED';\n} else if (interviewStatus === 'FAILED' || newStatus === 'INTERVIEW_FAILED') {\n  outcome = 'FAILED';\n}\n\nreturn [{\n  json: {\n    candidate_id: candidateId,\n    candidate_name: candidateName,\n    candidate_email: candidateEmail,\n    position_applied: positionApplied,\n    interview_status: interviewStatus,\n    new_status: newStatus,\n    outcome: outcome,\n    is_passed: outcome === 'PASSED',\n    is_failed: outcome === 'FAILED',\n    raw_payload: payload\n  }\n}];"
+      },
+      "id": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
+      "name": "Normalize Interview Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8a9b0c1d2e",
+              "leftValue": "={{ $json.is_passed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+      "name": "Check: Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        640,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8b9c0d1e-2f3a-4b5c-6d7e-8a9b0c1d2e3f",
+              "leftValue": "={{ $json.is_failed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8b9c0d1e-2f3a-4b5c-6d7e-8a9b0c1d2e3f",
+      "name": "Check: Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Map candidate position to exact assessment role_slug\nconst candidate = $input.first().json;\nconst position = (candidate.position_applied || '').toLowerCase();\n\nlet roleSlug = 'data-engineer';\nlet assessmentTitle = 'Data Engineer Technical Assessment';\n\nif (position.includes('data engineer')) {\n  roleSlug = 'data-engineer';\n  assessmentTitle = 'Senior Data Engineering Assessment';\n} else if (position.includes('ai') || position.includes('machine learning') || position.includes('llm')) {\n  roleSlug = 'ai-specialist';\n  assessmentTitle = 'AI Specialist Technical Assessment';\n} else if (position.includes('analyst') || position.includes('analytics') || position.includes('bi')) {\n  roleSlug = 'data-analyst';\n  assessmentTitle = 'Data Analyst Technical Assessment';\n} else if (position.includes('virtual') || position.includes('assistant') || position.includes('admin')) {\n  roleSlug = 'virtual-assistant';\n  assessmentTitle = 'Virtual Assistant Skills & Scenario Assessment';\n} else if (position.includes('book') || position.includes('account') || position.includes('finance')) {\n  roleSlug = 'bookkeeping';\n  assessmentTitle = 'Bookkeeping & Financial Assessment';\n} else {\n  roleSlug = position.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'data-engineer';\n}\n\n// Base Assessment URL\nconst baseUrl = 'http://localhost:8000';\nconst queryName = encodeURIComponent(candidate.candidate_name || '');\nconst queryEmail = encodeURIComponent(candidate.candidate_email || '');\nconst queryCid = encodeURIComponent(candidate.candidate_id || '');\nconst queryParams = 'name=' + queryName + '&email=' + queryEmail + '&cid=' + queryCid;\n\nconst assessmentUrl = `${baseUrl}/assessment/${roleSlug}?${queryParams}`;\nconst portalUrl = `${baseUrl}/assessment/${roleSlug}`;\n\nconst emailSubject = `🎉 Interview Passed: Next Step Technical Assessment for ${candidate.position_applied} at Virenesis`;\n\nconst emailBodyHtml = `\n<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;\">\n  <div style=\"text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 20px;\">\n    <h2 style=\"color: #0f172a; margin: 0; font-size: 22px;\">VIRENESIS TECHNOLOGIES</h2>\n    <p style=\"color: #0284c7; font-weight: bold; margin: 4px 0 0 0; font-size: 13px; text-transform: uppercase;\">Talent Acquisition & Assessment Portal</p>\n  </div>\n\n  <p style=\"font-size: 15px;\">Dear <b>${candidate.candidate_name}</b>,</p>\n\n  <p style=\"font-size: 14px;\">We are thrilled to inform you that you have successfully <b>PASSED</b> your technical panel interview for the position of <b>${candidate.position_applied}</b>!</p>\n\n  <p style=\"font-size: 14px;\">As the final step in our hiring evaluation, you are now invited to complete the role-specific <b>${assessmentTitle}</b>.</p>\n\n  <div style=\"background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 18px; margin: 20px 0; border-radius: 6px;\">\n    <h4 style=\"margin: 0 0 8px 0; color: #0369a1; font-size: 14px;\">Exam Overview & Guidelines:</h4>\n    <ul style=\"margin: 0; padding-left: 20px; font-size: 13px; color: #334155;\">\n      <li><b>Format:</b> 30 Multiple Choice & Real-World Production Scenarios</li>\n      <li><b>Time Limit:</b> 45 Minutes (Countdown starts upon opening the link)</li>\n      <li><b>Passing Benchmark:</b> 70.0%</li>\n      <li><b>Position Track:</b> ${candidate.position_applied}</li>\n    </ul>\n  </div>\n\n  <div style=\"text-align: center; margin: 28px 0;\">\n    <a href=\"${assessmentUrl}\" style=\"display: inline-block; background: #0284c7; color: #ffffff; text-decoration: none; padding: 14px 28px; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.3);\">\n      👉 Start Your ${candidate.position_applied} Assessment Now\n    </a>\n  </div>\n\n  <p style=\"font-size: 12px; color: #64748b; word-break: break-all;\">\n    If the button above does not work, copy and paste this link into your browser:<br>\n    <a href=\"${assessmentUrl}\" style=\"color: #0284c7;\">${assessmentUrl}</a>\n  </p>\n\n  <hr style=\"border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;\">\n\n  <p style=\"font-size: 13px; color: #475569; margin-bottom: 4px;\">\n    Best regards,<br>\n    <b>Virenesis Talent Acquisition Team</b><br>\n    <span style=\"color: #94a3b8; font-size: 12px;\">Coordinator: jd.macaroncio@gmail.com</span>\n  </p>\n</div>\n`;\n\nconst emailBodyText = `Dear ${candidate.candidate_name},\n\nCongratulations! You have officially PASSED your interview for the ${candidate.position_applied} role at Virenesis.\n\nThe next step is your 45-minute technical assessment (${assessmentTitle}).\n\nPlease use your customized assessment link below to take the exam:\n${assessmentUrl}\n\nExam Details:\n• Total Questions: 30 Questions (Core Technical + Situational Analysis)\n• Time Limit: 45 Minutes\n• Passing Benchmark: 70.0%\n\nBest regards,\nVirenesis Talent Acquisition Team\nCoordinator: jd.macaroncio@gmail.com`;\n\nreturn [{\n  json: {\n    ...candidate,\n    role_slug: roleSlug,\n    assessment_title: assessmentTitle,\n    assessment_url: assessmentUrl,\n    portal_url: portalUrl,\n    email_subject: emailSubject,\n    email_body_html: emailBodyHtml,\n    email_body_text: emailBodyText,\n    notification_sent_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
+      "name": "Generate Assessment Passed Invitation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare respectful and professional interview rejection email\nconst candidate = $input.first().json;\n\nconst emailSubject = `Update regarding your interview for ${candidate.position_applied} at Virenesis`;\n\nconst emailBodyHtml = `\n<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;\">\n  <div style=\"text-align: center; border-bottom: 2px solid #64748b; padding-bottom: 16px; margin-bottom: 20px;\">\n    <h2 style=\"color: #0f172a; margin: 0; font-size: 22px;\">VIRENESIS TECHNOLOGIES</h2>\n    <p style=\"color: #64748b; font-weight: bold; margin: 4px 0 0 0; font-size: 13px; text-transform: uppercase;\">Talent Acquisition Team</p>\n  </div>\n\n  <p style=\"font-size: 15px;\">Dear <b>${candidate.candidate_name}</b>,</p>\n\n  <p style=\"font-size: 14px;\">Thank you very much for taking the time to speak with our engineering panel regarding the <b>${candidate.position_applied}</b> role at Virenesis. We truly appreciated the opportunity to learn more about your background and technical journey.</p>\n\n  <p style=\"font-size: 14px;\">Following a comprehensive evaluation of our current hiring requirements and interview criteria, we regret to inform you that we will not be moving forward to the technical assessment stage with your candidacy at this time.</p>\n\n  <div style=\"background: #f8fafc; border-left: 4px solid #94a3b8; padding: 14px 18px; margin: 20px 0; border-radius: 6px;\">\n    <p style=\"margin: 0; font-size: 13px; color: #475569;\">\n      Our decision was difficult due to the strong pool of applicants. We will retain your profile in our talent network for future openings that closely align with your experience.\n    </p>\n  </div>\n\n  <p style=\"font-size: 14px;\">We sincerely wish you the best in your professional endeavors and future career pursuits.</p>\n\n  <hr style=\"border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;\">\n\n  <p style=\"font-size: 13px; color: #475569; margin-bottom: 4px;\">\n    Warm regards,<br>\n    <b>Virenesis Talent Acquisition Team</b><br>\n    <span style=\"color: #94a3b8; font-size: 12px;\">Coordinator: jd.macaroncio@gmail.com</span>\n  </p>\n</div>\n`;\n\nconst emailBodyText = `Dear ${candidate.candidate_name},\n\nThank you for taking the time to interview with us for the ${candidate.position_applied} position at Virenesis.\n\nAfter careful review of our interview evaluations and requirements, we regret to inform you that we will not be advancing your application to the technical assessment stage for this opening.\n\nWe appreciate the effort and time you invested in the hiring process and wish you all the best in your career pursuits.\n\nBest regards,\nVirenesis Talent Acquisition Team\nCoordinator: jd.macaroncio@gmail.com`;\n\nreturn [{\n  json: {\n    ...candidate,\n    action_status: 'INTERVIEW_FAILED_REJECTION_NOTIFIED',\n    email_subject: emailSubject,\n    email_body_html: emailBodyHtml,\n    email_body_text: emailBodyText,\n    notification_sent_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "9c0d1e2f-3a4b-5c6d-7e8a-9b0c1d2e3f4a",
+      "name": "Generate Interview Failed Notice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
+              "name": "email_draft_status",
+              "value": "PASSED_INVITE_READY_FOR_DELIVERY",
+              "type": "string"
+            },
+            {
+              "id": "6f7a8b9c-0d1e-2f3a-4b5c-6d7e8f9a0b1c",
+              "name": "recipient",
+              "value": "={{ $json.candidate_email }}",
+              "type": "string"
+            },
+            {
+              "id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
+              "name": "interviewer_cc",
+              "value": "jd.macaroncio@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
+      "name": "Prepare Passed Email Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0d1e2f3a-4b5c-6d7e-8a9b-0c1d2e3f4a5b",
+              "name": "email_draft_status",
+              "value": "FAILED_NOTICE_READY_FOR_DELIVERY",
+              "type": "string"
+            },
+            {
+              "id": "1e2f3a4b-5c6d-7e8a-9b0c-1d2e3f4a5b6c",
+              "name": "recipient",
+              "value": "={{ $json.candidate_email }}",
+              "type": "string"
+            },
+            {
+              "id": "2f3a4b5c-6d7e-8a9b-0c1d-2e3f4a5b6c7d",
+              "name": "interviewer_cc",
+              "value": "jd.macaroncio@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d1e2f3a-4b5c-6d7e-8a9b-0c1d2e3f4a5b",
+      "name": "Prepare Failed Email Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"event\": \"INTERVIEW_PASSED_ASSESSMENT_INVITED\",\n  \"candidate_name\": \"{{ $('Generate Assessment Passed Invitation').item.json.candidate_name }}\",\n  \"candidate_email\": \"{{ $('Generate Assessment Passed Invitation').item.json.candidate_email }}\",\n  \"position\": \"{{ $('Generate Assessment Passed Invitation').item.json.position_applied }}\",\n  \"role_slug\": \"{{ $('Generate Assessment Passed Invitation').item.json.role_slug }}\",\n  \"assessment_url\": \"{{ $('Generate Assessment Passed Invitation').item.json.assessment_url }}\",\n  \"email_subject\": \"{{ $('Generate Assessment Passed Invitation').item.json.email_subject }}\",\n  \"message\": \"Interview outcome marked PASSED. Technical assessment invitation link generated successfully.\",\n  \"timestamp\": \"{{ $('Generate Assessment Passed Invitation').item.json.notification_sent_at }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "6f7a8b9c-0d1e-2f3a-4b5c-6d7e8f9a0b1c",
+      "name": "Respond - Assessment Invited (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"event\": \"INTERVIEW_FAILED_REJECTION_NOTIFIED\",\n  \"candidate_name\": \"{{ $('Generate Interview Failed Notice').item.json.candidate_name }}\",\n  \"candidate_email\": \"{{ $('Generate Interview Failed Notice').item.json.candidate_email }}\",\n  \"position\": \"{{ $('Generate Interview Failed Notice').item.json.position_applied }}\",\n  \"email_subject\": \"{{ $('Generate Interview Failed Notice').item.json.email_subject }}\",\n  \"message\": \"Interview outcome marked FAILED. Rejection email notification drafted successfully.\",\n  \"timestamp\": \"{{ $('Generate Interview Failed Notice').item.json.notification_sent_at }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3e4f5a6b-7c8d-9e0f-1a2b-3c4d5e6f7a8b",
+      "name": "Respond - Rejection Notified (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1640,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"skipped\",\n  \"event\": \"INTERVIEW_STATUS_PENDING\",\n  \"candidate_name\": \"{{ $json.candidate_name }}\",\n  \"interview_status\": \"{{ $json.interview_status }}\",\n  \"message\": \"Interview outcome is PENDING. No email triggered.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
+      "name": "Respond - Pending Skipped (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        640
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Interview Status Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Interview Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Interview Outcome": {
+      "main": [
+        [
+          {
+            "node": "Check: Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check: Passed?": {
+      "main": [
+        [
+          {
+            "node": "Generate Assessment Passed Invitation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check: Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check: Failed?": {
+      "main": [
+        [
+          {
+            "node": "Generate Interview Failed Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - Pending Skipped (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Assessment Passed Invitation": {
+      "main": [
+        [
+          {
+            "node": "Prepare Passed Email Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Passed Email Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond - Assessment Invited (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Interview Failed Notice": {
+      "main": [
+        [
+          {
+            "node": "Prepare Failed Email Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Failed Email Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond - Rejection Notified (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "d5e6f7a8-b9c0-1234-defa-567890123456",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "srv1410461-hstgr"
+  }
+}

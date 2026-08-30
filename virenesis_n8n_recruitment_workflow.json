@@ -1,0 +1,350 @@
+{
+  "name": "Virenesis Recruitment - Google Calendar 15-Min Scheduler (1pm-9pm Mon-Fri PHT)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "virenesis-application-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9f7a1c3e-8b24-4d69-a1b7-e5c83d9201f1",
+      "name": "Form Submission Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ],
+      "webhookId": "virenesis-application-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and normalize incoming candidate application or assessment\nconst data = $input.first().json.body || $input.first().json;\n\nconst candidateName = data.candidate_name || data.name || 'Candidate';\nconst candidateEmail = data.candidate_email || data.email || '';\nconst position = data.position_applied || data.position || data.role || data.role_title || 'Software Engineer';\nconst contactNumber = data.contact_number || data.phone || 'N/A';\nconst yearsExperience = parseFloat(data.years_of_experience || data.experience || 0);\n\n// Determine qualification\nconst score = parseFloat(data.overall_score || data.score_percentage || data.score || 0);\nconst status = (data.status || data.decision || data.qualification_status || '').toUpperCase();\n\nlet isQualified = false;\nlet reason = '';\n\nif (status === 'QUALIFIED' || status === 'PASSED') {\n  isQualified = true;\n  reason = `Screening benchmark met: Status ${status} (Score: ${score}%)`;\n} else if (status === 'DISQUALIFIED' || status === 'FAILED' || status === 'REJECTED') {\n  isQualified = false;\n  reason = `Did not meet threshold: Status ${status} (Score: ${score}%)`;\n} else if (score >= 70) {\n  isQualified = true;\n  reason = `Assessment score passed: ${score}% (Threshold >= 70%)`;\n} else if (score > 0 && score < 70) {\n  isQualified = false;\n  reason = `Assessment score below required benchmark: ${score}% (Threshold >= 70%)`;\n} else if (yearsExperience >= 2) {\n  isQualified = true;\n  reason = `Experience qualification met: ${yearsExperience} years`;\n} else {\n  isQualified = false;\n  reason = 'Application did not satisfy qualification criteria';\n}\n\nreturn [{\n  json: {\n    candidate_name: candidateName,\n    candidate_email: candidateEmail,\n    position_applied: position,\n    contact_number: contactNumber,\n    years_of_experience: yearsExperience,\n    score: score,\n    qualification_status: isQualified ? 'QUALIFIED' : 'DISQUALIFIED',\n    is_qualified: isQualified,\n    decision_reason: reason,\n    submitted_at: new Date().toISOString(),\n    calendar_owner: 'jd.macaroncio@gmail.com',\n    timezone: 'Asia/Manila',\n    raw_payload: data\n  }\n}];"
+      },
+      "id": "e81d7f4a-3b56-4c92-a7d1-0f4a8b6e2c39",
+      "name": "Parse Candidate Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "67a91bf3-1a23-4567-89ab-cdef01234567",
+              "leftValue": "={{ $json.is_qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1b3a5c7e-9d24-4f68-b3e5-8a7c2d9e1f40",
+      "name": "Condition: Is Qualified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        640,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "jd.macaroncio@gmail.com",
+          "mode": "id"
+        },
+        "options": {
+          "timeMin": "={{ new Date().toISOString() }}",
+          "timeMax": "={{ new Date(Date.now() + 14 * 86400000).toISOString() }}",
+          "singleEvents": true
+        }
+      },
+      "id": "8a3b5c7d-9e1f-4a2b-8c0d-1e2f3a4b5c67",
+      "name": "Get jd.macaroncio Calendar Busy Times",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        220
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve candidate info\nconst candidate = $('Parse Candidate Payload').first().json;\n\n// Retrieve existing Google Calendar events for conflict avoidance\nlet existingEvents = [];\ntry {\n  const calItems = $input.all();\n  for (const item of calItems) {\n    if (item.json && (item.json.start || item.json.end)) {\n      const startStr = (item.json.start && (item.json.start.dateTime || item.json.start.date)) || '';\n      const endStr = (item.json.end && (item.json.end.dateTime || item.json.end.date)) || '';\n      if (startStr && endStr) {\n        existingEvents.push({\n          start: new Date(startStr).getTime(),\n          end: new Date(endStr).getTime(),\n          summary: item.json.summary || 'Busy'\n        });\n      }\n    }\n  }\n} catch (e) {\n  existingEvents = [];\n}\n\n// ==========================================================================\n// PHILIPPINES TIMEZONE (PHT, UTC+8 / Asia/Manila) RULES:\n// 1. Timezone: Asia/Manila (UTC+8)\n// 2. Schedule Window: 1:00 PM to 9:00 PM PHT (13:00 to 21:00)\n// 3. Working Days: Monday to Friday (Mon=1, Fri=5 in PHT)\n// 4. Meeting Duration: 15 minutes\n// 5. Zero Overlaps: Avoids any busy calendar intervals\n// ==========================================================================\n\nconst PHT_OFFSET_HOURS = 8; // UTC+8\nconst PHT_OFFSET_MS = PHT_OFFSET_HOURS * 60 * 60 * 1000;\n\nconst SLOT_DURATION_MINUTES = 15;\nconst START_HOUR_PHT = 13; // 1:00 PM PHT\nconst END_HOUR_PHT = 21;   // 9:00 PM PHT\n\n// Current timestamp in PHT\nconst nowUtcMs = Date.now();\nconst nowPht = new Date(nowUtcMs + PHT_OFFSET_MS);\n\nlet selectedStartPhtIso = null;\nlet selectedEndPhtIso = null;\nlet selectedStartUtcMs = null;\nlet selectedEndUtcMs = null;\nlet formattedScheduleStr = '';\nlet foundSlot = false;\n\n// Search across next 14 calendar days starting from tomorrow in PHT\nfor (let dayOffset = 1; dayOffset <= 14 && !foundSlot; dayOffset++) {\n  // Compute target day in PHT\n  const targetPhtDate = new Date(nowUtcMs + PHT_OFFSET_MS + dayOffset * 86400000);\n  const yearPht = targetPhtDate.getUTCFullYear();\n  const monthPht = targetPhtDate.getUTCMonth(); // 0-indexed\n  const datePht = targetPhtDate.getUTCDate();\n  const dayOfWeekPht = targetPhtDate.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat in PHT\n\n  // Strictly Monday (1) to Friday (5) PHT\n  if (dayOfWeekPht === 0 || dayOfWeekPht === 6) {\n    continue;\n  }\n\n  const total15MinSlots = ((END_HOUR_PHT - START_HOUR_PHT) * 60) / SLOT_DURATION_MINUTES; // 32 slots per day\n\n  for (let s = 0; s < total15MinSlots; s++) {\n    const slotTotalMin = (START_HOUR_PHT * 60) + (s * SLOT_DURATION_MINUTES);\n    const slotHourPht = Math.floor(slotTotalMin / 60);\n    const slotMinutePht = slotTotalMin % 60;\n\n    // UTC representation of this PHT slot: (PHT time - 8 hours)\n    const slotUtcMs = Date.UTC(yearPht, monthPht, datePht, slotHourPht - PHT_OFFSET_HOURS, slotMinutePht, 0, 0);\n    const slotEndUtcMs = slotUtcMs + (SLOT_DURATION_MINUTES * 60 * 1000);\n\n    // Check if slot collides with any existing event in calendar\n    let hasConflict = false;\n    for (const event of existingEvents) {\n      if (slotUtcMs < event.end && slotEndUtcMs > event.start) {\n        hasConflict = true;\n        break;\n      }\n    }\n\n    if (!hasConflict) {\n      selectedStartUtcMs = slotUtcMs;\n      selectedEndUtcMs = slotEndUtcMs;\n\n      // Format exact PHT ISO strings with +08:00 offset\n      const pad = (n) => String(n).padStart(2, '0');\n      selectedStartPhtIso = `${yearPht}-${pad(monthPht + 1)}-${pad(datePht)}T${pad(slotHourPht)}:${pad(slotMinutePht)}:00+08:00`;\n      \n      const endMinutePht = (slotMinutePht + SLOT_DURATION_MINUTES) % 60;\n      const endHourPht = slotMinutePht + SLOT_DURATION_MINUTES >= 60 ? slotHourPht + 1 : slotHourPht;\n      selectedEndPhtIso = `${yearPht}-${pad(monthPht + 1)}-${pad(datePht)}T${pad(endHourPht)}:${pad(endMinutePht)}:00+08:00`;\n\n      // Human-readable format in Asia/Manila (PHT)\n      const dateObjForFormatting = new Date(slotUtcMs);\n      const dateFormatted = dateObjForFormatting.toLocaleDateString('en-US', {\n        timeZone: 'Asia/Manila',\n        weekday: 'long',\n        year: 'numeric',\n        month: 'long',\n        day: 'numeric'\n      });\n      const startTimeFormatted = dateObjForFormatting.toLocaleTimeString('en-US', {\n        timeZone: 'Asia/Manila',\n        hour: 'numeric',\n        minute: '2-digit',\n        hour12: true\n      });\n      const endTimeFormatted = new Date(slotEndUtcMs).toLocaleTimeString('en-US', {\n        timeZone: 'Asia/Manila',\n        hour: 'numeric',\n        minute: '2-digit',\n        hour12: true\n      });\n\n      formattedScheduleStr = `${dateFormatted} at ${startTimeFormatted} - ${endTimeFormatted} PHT (Philippine Time, UTC+8)`;\n      foundSlot = true;\n      break;\n    }\n  }\n}\n\n// Fallback if no slot found in 14 days\nif (!foundSlot) {\n  const fallbackDate = new Date(nowUtcMs + 86400000);\n  selectedStartPhtIso = `${fallbackDate.toISOString().split('T')[0]}T13:00:00+08:00`;\n  selectedEndPhtIso = `${fallbackDate.toISOString().split('T')[0]}T13:15:00+08:00`;\n  formattedScheduleStr = `Next available business day at 1:00 PM - 1:15 PM PHT (UTC+8)`;\n}\n\nconst meetingLink = `https://meet.google.com/vir-${Math.random().toString(36).substring(2, 6)}-${Math.random().toString(36).substring(2, 5)}`;\n\nreturn [{\n  json: {\n    ...candidate,\n    timezone: 'Asia/Manila',\n    slot_start: selectedStartPhtIso,\n    slot_end: selectedEndPhtIso,\n    formatted_schedule: formattedScheduleStr,\n    interviewer_email: 'jd.macaroncio@gmail.com',\n    calendar_id: 'jd.macaroncio@gmail.com',\n    duration_minutes: 15,\n    event_title: `15-Min Technical Interview: ${candidate.candidate_name} (${candidate.position_applied})`,\n    google_meet_url: meetingLink,\n    event_description: `Virenesis Talent Acquisition Technical Screening (PHT)\\n\\n• Candidate: ${candidate.candidate_name}\\n• Email: ${candidate.candidate_email}\\n• Contact: ${candidate.contact_number}\\n• Position Applied: ${candidate.position_applied}\\n• Result: ${candidate.qualification_status} (${candidate.decision_reason})\\n• Timezone: Philippine Time (PHT, UTC+8 / Asia/Manila)\\n• Scheduled Window: 1:00 PM - 9:00 PM PHT (Mon-Fri)\\n• Scheduled Slot: ${formattedScheduleStr}\\n• Duration: 15 Minutes\\n• Google Meet Link: ${meetingLink}\\n• Host: jd.macaroncio@gmail.com`\n  }\n}];"
+      },
+      "id": "3e5a7c9b-1d2f-4a68-b0e2-8c4d6f8a2b50",
+      "name": "Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "jd.macaroncio@gmail.com",
+          "mode": "id"
+        },
+        "start": "={{ $json.slot_start }}",
+        "end": "={{ $json.slot_end }}",
+        "summary": "={{ $json.event_title }}",
+        "description": "={{ $json.event_description }}",
+        "attendees": [
+          "jd.macaroncio@gmail.com",
+          "={{ $json.candidate_email }}"
+        ],
+        "options": {}
+      },
+      "id": "7f8a9b0c-1d2e-4f3a-8b4c-5d6e7f8a9b0c",
+      "name": "Schedule Google Calendar Event (15 Min PHT)",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        1380,
+        220
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1a2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+              "name": "action_status",
+              "value": "INTERVIEW_SCHEDULED_GOOGLE_CALENDAR",
+              "type": "string"
+            },
+            {
+              "id": "c2d3e4f5-a6b7-8c9d-0e1f-2a3b4c5d6e7f",
+              "name": "email_subject",
+              "value": "=Confirmed: 15-Min Technical Interview for {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.position_applied }} with Virenesis",
+              "type": "string"
+            },
+            {
+              "id": "d3e4f5a6-b7c8-9d0e-1f2a-3b4c5d6e7f8a",
+              "name": "email_body",
+              "value": "=Dear {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.candidate_name }},\n\nCongratulations! Based on your evaluation results, you have officially QUALIFIED for the {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.position_applied }} position at Virenesis.\n\nYour 15-minute technical interview has been scheduled:\n\n📅 Date & Time: {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.formatted_schedule }}\n🌐 Timezone: Philippine Time (PHT, UTC+8 / Asia/Manila)\n⏱ Duration: 15 Minutes\n👤 Interviewer: jd.macaroncio@gmail.com\n🔗 Google Meet Link: {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.google_meet_url }}\n\nA calendar invitation has been dispatched to {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.candidate_email }}. We look forward to speaking with you!\n\nBest regards,\nVirenesis Talent Acquisition Team",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4d7c2a1e-5f8b-4a39-9c6d-2e1f8a7b3c50",
+      "name": "Prepare Qualified Confirmation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5a6b7c8-d9e0-1f2a-3b4c-5d6e7f8a9b0c",
+              "name": "action_status",
+              "value": "REJECTION_NOTIFIED",
+              "type": "string"
+            },
+            {
+              "id": "a6b7c8d9-e0f1-2a3b-4c5d-6e7f8a9b0c1d",
+              "name": "email_subject",
+              "value": "=Update regarding your application for {{ $json.position_applied }} at Virenesis",
+              "type": "string"
+            },
+            {
+              "id": "b7c8d9e0-f1a2-3b4c-5d6e-7f8a9b0c1d2e",
+              "name": "email_body",
+              "value": "=Dear {{ $json.candidate_name }},\n\nThank you for taking the time to apply and complete the screening assessment for the {{ $json.position_applied }} role at Virenesis.\n\nAfter careful review of your results, we have decided not to move forward with your candidacy at this time as the benchmark for this role was not met.\n\nWe appreciate your interest in Virenesis and wish you the best in your job search.\n\nBest regards,\nVirenesis Talent Acquisition Team",
+              "type": "string"
+            },
+            {
+              "id": "c8d9e0f1-a2b3-4c5d-6e7f-8a9b0c1d2e3f",
+              "name": "interview_status",
+              "value": "DISQUALIFIED_ARCHIVED",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b2e9c1a-4d6f-4a83-b5e1-9f8a3c2d6e40",
+      "name": "Disqualified Candidate Branch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"qualification\": \"QUALIFIED\",\n  \"candidate_name\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.candidate_name }}\",\n  \"candidate_email\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.candidate_email }}\",\n  \"position\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.position_applied }}\",\n  \"score\": {{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.score }},\n  \"scheduled_slot\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.formatted_schedule }}\",\n  \"slot_start\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.slot_start }}\",\n  \"slot_end\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.slot_end }}\",\n  \"timezone\": \"Asia/Manila (PHT, UTC+8)\",\n  \"calendar_owner\": \"jd.macaroncio@gmail.com\",\n  \"duration_minutes\": 15,\n  \"google_meet_url\": \"{{ $('Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)').item.json.google_meet_url }}\",\n  \"action_status\": \"INTERVIEW_SCHEDULED_GOOGLE_CALENDAR\",\n  \"timestamp\": \"{{ $json.submitted_at }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "2f4b6d8a-0c1e-4a3b-9d5f-7e8a9b1c2d3e",
+      "name": "Respond - Qualified (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1860,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"qualification\": \"DISQUALIFIED\",\n  \"candidate_name\": \"{{ $json.candidate_name }}\",\n  \"candidate_email\": \"{{ $json.candidate_email }}\",\n  \"position\": \"{{ $json.position_applied }}\",\n  \"score\": {{ $json.score }},\n  \"decision_reason\": \"{{ $json.decision_reason }}\",\n  \"action_status\": \"REJECTION_NOTIFIED\",\n  \"timestamp\": \"{{ $json.submitted_at }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3a5c7e9d-1b2f-4c68-8e0a-4d6f8a2b5c71",
+      "name": "Respond - Disqualified (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        460
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form Submission Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Candidate Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Candidate Payload": {
+      "main": [
+        [
+          {
+            "node": "Condition: Is Qualified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Condition: Is Qualified?": {
+      "main": [
+        [
+          {
+            "node": "Get jd.macaroncio Calendar Busy Times",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Disqualified Candidate Branch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get jd.macaroncio Calendar Busy Times": {
+      "main": [
+        [
+          {
+            "node": "Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Conflict-Free 15-Min Slot (1pm-9pm Mon-Fri PHT)": {
+      "main": [
+        [
+          {
+            "node": "Schedule Google Calendar Event (15 Min PHT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Google Calendar Event (15 Min PHT)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Qualified Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Qualified Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Respond - Qualified (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disqualified Candidate Branch": {
+      "main": [
+        [
+          {
+            "node": "Respond - Disqualified (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "f74a8190-7c2d-4e39-81bc-9821c4d6e8a0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "srv1410461-hstgr"
+  }
+}

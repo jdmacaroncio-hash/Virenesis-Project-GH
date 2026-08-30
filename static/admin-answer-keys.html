@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <script src="/static/env-config.js"></script>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessment Answer Keys & Rationales | Virenesis Admin</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            virenesis: {
+              base: '#0b1120',
+              surface: '#0f172a',
+              card: '#131d33',
+              border: 'rgba(255, 255, 255, 0.08)',
+            },
+            cyan: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .role-tab.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: #06b6d4;
+      color: #22d3ee;
+    }
+  </style>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/virenesis_icon_logo.png">
+</head>
+<body class="bg-[#0b1120] text-slate-200 min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased virenesis-grid-bg">
+  
+  <div class="virenesis-atmosphere"></div>
+
+  <!-- Admin Top Navigation -->
+  <header class="relative z-20 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-xl sticky top-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between py-3">
+      
+      <!-- Brand & Page Title (Virenesis Official Hub Standard) -->
+      <a href="/hrportal" class="flex items-center space-x-3 group" title="Return to HR Ecosystem Portal">
+        <div class="relative w-9 h-9 rounded-xl overflow-hidden bg-[#0a0f1d] flex items-center justify-center border border-cyan-500/30 group-hover:border-cyan-400 transition-colors shadow-md shadow-cyan-950/50">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-6 h-6 object-contain" />
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm font-sans tracking-widest font-bold text-slate-100 uppercase group-hover:text-cyan-300 transition-colors">
+              Virenesis
+            </span>
+            <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/50">
+              MASTER // ANSWER_KEYS
+            </span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-500 hidden sm:block">
+            Master Assessment Question Bank & Explanations
+          </span>
+        </div>
+      </a>
+
+      <!-- Actions -->
+      <div class="flex items-center space-x-3 font-mono text-xs">
+        <a href="/hrportal" class="px-3.5 py-1.5 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-semibold rounded-lg border border-cyan-500/40 transition flex items-center space-x-1.5" title="Return to HR Portal">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>HR PORTAL</span>
+        </a>
+        <a href="/hrportal/talentairflow/job-requirements" class="px-3.5 py-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 font-semibold rounded-lg border border-indigo-500/30 transition flex items-center space-x-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>ROLE QUALIFICATIONS</span>
+        </a>
+        <button onclick="window.print()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition flex items-center space-x-1.5 cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Print Key</span>
+        </button>
+        <a href="/hrportal/talentairflow" class="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg transition flex items-center space-x-1.5 shadow-md shadow-cyan-500/20">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>TALENTAIRFLOW</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- Top Role Selection & Statistics Bar -->
+    <div class="tech-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="mono-tag font-bold text-emerald-400">OFFICIAL EVALUATION ANSWER KEYS</span>
+          <h1 class="text-2xl font-bold text-white tracking-tight mt-1">
+            Technical Assessment Answer Keys & Rationales
+          </h1>
+          <p class="text-xs text-slate-400 mt-1">
+            Browse the complete 30-item multiple choice questions, verified answer keys, and architectural explanations for all role tracks.
+          </p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="w-full sm:w-80">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+            <input type="text" id="search-input" onkeyup="filterQuestions()" placeholder="Search questions or topics..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono">
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Dropdown Selector -->
+      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-800/80">
+        <label for="role-dropdown" class="text-xs font-mono text-slate-400 uppercase tracking-wider whitespace-nowrap">Select Assessment Role:</label>
+        <div class="relative flex-1 min-w-[260px] max-w-xs">
+          <select id="role-dropdown" onchange="switchRoleFromDropdown(this.value)"
+            class="w-full appearance-none bg-[#0b1120] border border-slate-700 hover:border-cyan-500/60 text-white text-xs font-mono rounded-xl pl-4 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 cursor-pointer transition">
+            <!-- Populated by JS -->
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-cyan-400">
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <span id="role-question-count-badge" class="text-[10px] font-mono bg-cyan-500/10 text-cyan-400 px-2 py-1 rounded border border-cyan-500/20">— Questions</span>
+      </div>
+
+    </div>
+
+    <!-- Active Assessment Summary Card -->
+    <div class="tech-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center space-x-2">
+          <h2 id="active-role-title" class="text-base font-bold text-white font-mono">Senior Data Engineering Assessment</h2>
+          <span id="active-role-count" class="text-[10px] font-mono bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded border border-cyan-500/20">30 Questions</span>
+        </div>
+        <p id="active-role-desc" class="text-xs text-slate-400 mt-1 max-w-2xl">
+          Comprehensive evaluation covering BigQuery, Spark, dbt, Kafka, ACID Lakehouses, Distributed Joins, Data Modeling, and Production Incident Management.
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-2 font-mono text-xs">
+        <a id="exam-live-link" href="/assessment/data-engineer" target="_blank" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-400 transition flex items-center space-x-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Open Live Candidate Form</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Question Cards Stream -->
+    <div id="questions-stream" class="space-y-4">
+      <!-- Dynamically populated via JS -->
+      <div class="text-center py-12 text-slate-500 font-mono text-xs">
+        <i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto mb-2 text-cyan-400"></i>
+        <span>Loading assessment answer keys...</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Frozen Footer (Virenesis Standard) -->
+  <footer class="sticky bottom-0 z-30 border-t border-slate-800/90 bg-[#050811]/95 backdrop-blur-xl py-4 font-mono text-[11px] text-slate-500 shadow-2xl shadow-black/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-6 h-6 rounded-lg bg-[#0a0f1d] border border-cyan-500/30 flex items-center justify-center">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-3.5 h-3.5 object-contain" />
+        </div>
+        <span class="text-slate-300 font-sans font-semibold uppercase">Virenesis Technologies Inc.</span>
+      </div>
+      <div class="flex items-center space-x-2 text-cyan-400/90">
+        <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Engineered by Joel Macaroncio Jr.</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="/hrportal" class="hover:text-cyan-400 transition">HR Portal</a>
+        <span>•</span>
+        <a href="/hrportal/talentairflow" class="hover:text-cyan-400 transition">TalentAirflow</a>
+        <span>•</span>
+        <a href="/hrportal/talentairflow/job-requirements" class="hover:text-indigo-400 transition">Role Qualifications</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/admin-answer-keys.js"></script>
+</body>
+</html>

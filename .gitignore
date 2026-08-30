@@ -1,0 +1,67 @@
+# ==============================================================================
+# Virenesis AI Recruitment Agent - Git Ignore Rules
+# ==============================================================================
+
+# Environment & Secrets (STRICTLY IGNORED)
+.env
+.env.local
+.env.*.local
+*.env
+*.pem
+*.key
+*.cert
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Database & SQLite Store
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Large Media Files
+*.mp4
+*.mov
+*.avi
+*.wmv
+*.mkv
+
+# Temporary Files, Logs & Scratchpads
+*.log
+logs/
+.tempmediaStorage/
+.system_generated/
+uploads/*
+!uploads/.gitkeep
+
+# IDE & OS Specific
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

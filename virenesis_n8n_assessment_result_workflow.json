@@ -1,0 +1,295 @@
+{
+  "name": "Virenesis Recruitment - Assessment Result (Passed Background Check Invite vs Failed Rejection) Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "virenesis-assessment-result-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "Assessment Result Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ],
+      "webhookId": "virenesis-assessment-result-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and normalize incoming assessment result payload\nconst payload = $input.first().json.body || $input.first().json;\n\nconst candidateName = payload.candidate_name || 'Candidate';\nconst candidateEmail = payload.candidate_email || '';\nconst candidateId = payload.candidate_id || '';\nconst positionApplied = payload.position_applied || 'Data Engineer';\nconst roleSlug = payload.role_slug || 'data-engineer';\nconst score = Number(payload.score_percentage || payload.score || 0);\nconst correctCount = payload.correct_count || 0;\nconst totalQuestions = payload.total_questions || 30;\n\nconst isPassed = payload.is_passed === true || (payload.status || '').toUpperCase() === 'PASSED' || score >= 70.0;\n\n// Base Background Check Form URL\nconst baseUrl = 'http://localhost:8000';\nconst queryName = encodeURIComponent(candidateName);\nconst queryEmail = encodeURIComponent(candidateEmail);\nconst queryPos = encodeURIComponent(positionApplied);\nconst queryCid = encodeURIComponent(candidateId);\nconst bgCheckUrl = `${baseUrl}/background-check?cid=${queryCid}&name=${queryName}&email=${queryEmail}&position=${queryPos}`;\n\nreturn [{\n  json: {\n    candidate_id: candidateId,\n    candidate_name: candidateName,\n    candidate_email: candidateEmail,\n    position_applied: positionApplied,\n    role_slug: roleSlug,\n    score_percentage: score,\n    correct_count: correctCount,\n    total_questions: totalQuestions,\n    is_passed: isPassed,\n    is_failed: !isPassed,\n    background_check_url: bgCheckUrl,\n    raw_payload: payload\n  }\n}];"
+      },
+      "id": "b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e",
+      "name": "Normalize Assessment Grade",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f",
+              "leftValue": "={{ $json.is_passed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f",
+      "name": "Condition: Assessment Passed (>= 70%)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare Background Check Invitation Email\nconst data = $input.first().json;\n\nconst emailSubject = `🌟 Technical Assessment Passed: Background Check & References for ${data.position_applied} at Virenesis`;\n\nconst emailBodyHtml = `\n<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;\">\n  <div style=\"text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 20px;\">\n    <h2 style=\"color: #0f172a; margin: 0; font-size: 22px;\">VIRENESIS TECHNOLOGIES</h2>\n    <p style=\"color: #0284c7; font-weight: bold; margin: 4px 0 0 0; font-size: 13px; text-transform: uppercase;\">Candidate Advancement Notification</p>\n  </div>\n\n  <p style=\"font-size: 15px;\">Dear <b>${data.candidate_name}</b>,</p>\n\n  <p style=\"font-size: 14px;\">We are thrilled to share that you have successfully <b>PASSED</b> your technical assessment for the <b>${data.position_applied}</b> position with a score of <b>${data.score_percentage}%</b> (${data.correct_count}/${data.total_questions} correct)!</p>\n\n  <p style=\"font-size: 14px;\">Your performance demonstrated the technical depth and problem-solving standards we look for in our engineering team.</p>\n\n  <div style=\"background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 20px 0; border-radius: 6px;\">\n    <h4 style=\"margin: 0 0 8px 0; color: #15803d; font-size: 14px;\">Next Step: Background Check & Character References</h4>\n    <p style=\"margin: 0; font-size: 13px; color: #334155;\">\n      To proceed to the final hiring stage, please provide <b>at least two (2) professional character references</b> (e.g. previous managers, lead engineers, or senior colleagues) using the secure portal below:\n    </p>\n  </div>\n\n  <div style=\"text-align: center; margin: 28px 0;\">\n    <a href=\"${data.background_check_url}\" style=\"display: inline-block; background: #16a34a; color: #ffffff; text-decoration: none; padding: 14px 28px; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.3);\">\n      📋 Submit Your Character References Now\n    </a>\n  </div>\n\n  <p style=\"font-size: 12px; color: #64748b; word-break: break-all;\">\n    Direct link: <a href=\"${data.background_check_url}\" style=\"color: #0284c7;\">${data.background_check_url}</a>\n  </p>\n\n  <hr style=\"border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;\">\n\n  <p style=\"font-size: 13px; color: #475569; margin-bottom: 4px;\">\n    Warm regards,<br>\n    <b>Virenesis Talent Acquisition Team</b><br>\n    <span style=\"color: #94a3b8; font-size: 12px;\">Coordinator: jd.macaroncio@gmail.com</span>\n  </p>\n</div>\n`;\n\nconst emailBodyText = `Dear ${data.candidate_name},\n\nCongratulations! You have successfully PASSED your technical assessment for ${data.position_applied} at Virenesis with a score of ${data.score_percentage}%.\n\nAs the next step in our evaluation, please submit at least 2 professional character references using the link below:\n${data.background_check_url}\n\nBest regards,\nVirenesis Talent Acquisition Team\nCoordinator: jd.macaroncio@gmail.com`;\n\nreturn [{\n  json: {\n    ...data,\n    action_status: 'ASSESSMENT_PASSED_BACKGROUND_CHECK_INVITED',\n    email_subject: emailSubject,\n    email_body_html: emailBodyHtml,\n    email_body_text: emailBodyText,\n    notification_sent_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+      "name": "Generate Background Check Invite Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare Assessment Rejection Email\nconst data = $input.first().json;\n\nconst emailSubject = `Update on your technical assessment for ${data.position_applied} at Virenesis`;\n\nconst emailBodyHtml = `\n<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #ffffff;\">\n  <div style=\"text-align: center; border-bottom: 2px solid #64748b; padding-bottom: 16px; margin-bottom: 20px;\">\n    <h2 style=\"color: #0f172a; margin: 0; font-size: 22px;\">VIRENESIS TECHNOLOGIES</h2>\n    <p style=\"color: #64748b; font-weight: bold; margin: 4px 0 0 0; font-size: 13px; text-transform: uppercase;\">Talent Acquisition Team</p>\n  </div>\n\n  <p style=\"font-size: 15px;\">Dear <b>${data.candidate_name}</b>,</p>\n\n  <p style=\"font-size: 14px;\">Thank you for taking the time to complete the technical assessment for the <b>${data.position_applied}</b> position at Virenesis.</p>\n\n  <p style=\"font-size: 14px;\">While we appreciate your effort, you scored <b>${data.score_percentage}%</b>, which does not meet our senior passing benchmark of 70.0% for this role. As a result, we will not be advancing your candidacy to the background verification stage at this time.</p>\n\n  <div style=\"background: #f8fafc; border-left: 4px solid #94a3b8; padding: 14px 18px; margin: 20px 0; border-radius: 6px;\">\n    <p style=\"margin: 0; font-size: 13px; color: #475569;\">\n      We encourage you to stay connected and apply for future roles that match your technical growth.\n    </p>\n  </div>\n\n  <p style=\"font-size: 14px;\">We sincerely wish you the best in your engineering career.</p>\n\n  <hr style=\"border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;\">\n\n  <p style=\"font-size: 13px; color: #475569; margin-bottom: 4px;\">\n    Best regards,<br>\n    <b>Virenesis Talent Acquisition Team</b><br>\n    <span style=\"color: #94a3b8; font-size: 12px;\">Coordinator: jd.macaroncio@gmail.com</span>\n  </p>\n</div>\n`;\n\nconst emailBodyText = `Dear ${data.candidate_name},\n\nThank you for completing the technical assessment for ${data.position_applied} at Virenesis.\n\nYour score was ${data.score_percentage}%. Unfortunately, this does not meet our required benchmark (70.0%) for this opening, and we will not be moving forward to the background check stage.\n\nWe wish you all the best in your future career endeavors.\n\nBest regards,\nVirenesis Talent Acquisition Team\nCoordinator: jd.macaroncio@gmail.com`;\n\nreturn [{\n  json: {\n    ...data,\n    action_status: 'ASSESSMENT_FAILED_REJECTION_NOTIFIED',\n    email_subject: emailSubject,\n    email_body_html: emailBodyHtml,\n    email_body_text: emailBodyText,\n    notification_sent_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
+      "name": "Generate Assessment Failed Notice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6a7b8c9-d0e1-2f3a-4b5c-6d7e8f9a0b1c",
+              "name": "email_draft_status",
+              "value": "BG_CHECK_INVITE_READY_FOR_DELIVERY",
+              "type": "string"
+            },
+            {
+              "id": "a7b8c9d0-e1f2-3a4b-5c6d-7e8f9a0b1c2d",
+              "name": "recipient",
+              "value": "={{ $json.candidate_email }}",
+              "type": "string"
+            },
+            {
+              "id": "b8c9d0e1-f2a3-4b5c-6d7e-8f9a0b1c2d3e",
+              "name": "interviewer_cc",
+              "value": "jd.macaroncio@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f6a7b8c9-d0e1-2f3a-4b5c-6d7e8f9a0b1c",
+      "name": "Prepare BG Check Email Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c9d0e1f2-a3b4-5c6d-7e8f-9a0b1c2d3e4f",
+              "name": "email_draft_status",
+              "value": "FAILED_ASSESSMENT_NOTICE_READY",
+              "type": "string"
+            },
+            {
+              "id": "d0e1f2a3-b4c5-6d7e-8f9a-0b1c2d3e4f5a",
+              "name": "recipient",
+              "value": "={{ $json.candidate_email }}",
+              "type": "string"
+            },
+            {
+              "id": "e1f2a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a6b",
+              "name": "interviewer_cc",
+              "value": "jd.macaroncio@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c9d0e1f2-a3b4-5c6d-7e8f-9a0b1c2d3e4f",
+      "name": "Prepare Failed Exam Email Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"event\": \"ASSESSMENT_PASSED_BACKGROUND_CHECK_INVITED\",\n  \"candidate_name\": \"{{ $('Generate Background Check Invite Email').item.json.candidate_name }}\",\n  \"candidate_email\": \"{{ $('Generate Background Check Invite Email').item.json.candidate_email }}\",\n  \"score\": \"{{ $('Generate Background Check Invite Email').item.json.score_percentage }}\",\n  \"background_check_url\": \"{{ $('Generate Background Check Invite Email').item.json.background_check_url }}\",\n  \"message\": \"Assessment passed! Background check reference invitation link generated successfully.\",\n  \"timestamp\": \"{{ $('Generate Background Check Invite Email').item.json.notification_sent_at }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "1f2a3b4c-5d6e-7f8a-9b0c-1d2e3f4a5b6c",
+      "name": "Respond - Background Check Invited (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"event\": \"ASSESSMENT_FAILED_REJECTION_NOTIFIED\",\n  \"candidate_name\": \"{{ $('Generate Assessment Failed Notice').item.json.candidate_name }}\",\n  \"candidate_email\": \"{{ $('Generate Assessment Failed Notice').item.json.candidate_email }}\",\n  \"score\": \"{{ $('Generate Assessment Failed Notice').item.json.score_percentage }}\",\n  \"message\": \"Assessment did not meet benchmark. Rejection notice drafted.\",\n  \"timestamp\": \"{{ $('Generate Assessment Failed Notice').item.json.notification_sent_at }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+      "name": "Respond - Rejection Notified (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        460
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Assessment Result Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Assessment Grade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Assessment Grade": {
+      "main": [
+        [
+          {
+            "node": "Condition: Assessment Passed (>= 70%)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Condition: Assessment Passed (>= 70%)?": {
+      "main": [
+        [
+          {
+            "node": "Generate Background Check Invite Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Assessment Failed Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Background Check Invite Email": {
+      "main": [
+        [
+          {
+            "node": "Prepare BG Check Email Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare BG Check Email Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond - Background Check Invited (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Assessment Failed Notice": {
+      "main": [
+        [
+          {
+            "node": "Prepare Failed Exam Email Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Failed Exam Email Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond - Rejection Notified (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "e6f7a8b9-c0d1-2345-efab-678901234567",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "srv1410461-hstgr"
+  }
+}

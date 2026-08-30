@@ -1,0 +1,20 @@
+Jordan Lee
+jordan.lee@example.com | +1 (555) 987-6543
+Portfolio: jordanlee-web.dev
+
+PROFESSIONAL SUMMARY
+Entry-level Junior Web Developer with 0.8 years of experience building basic HTML/CSS landing pages and simple JavaScript scripts. Eager to transition into AI and Machine Learning.
+
+TECHNICAL SKILLS
+• Web: HTML5, CSS3, JavaScript, Bootstrap
+• Programming: Basic Python, PHP
+• Tools: Git, WordPress, Canva
+
+WORK EXPERIENCE
+Junior Web Assistant | Local Marketing Agency (2024 – Present)
+• Maintained static WordPress pages and updated client marketing graphics.
+• Assisted senior developers in fixing CSS layout bugs and updating banner images.
+• Automated simple spreadsheet calculations using basic Python scripts.
+
+EDUCATION
+• Associate Degree in General Studies | Community College (2022 – 2024)

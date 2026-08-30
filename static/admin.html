@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <script src="/static/env-config.js"></script>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Recruiter Portal | Virenesis Technologies</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            virenesis: {
+              base: '#0b1120',
+              surface: '#0f172a',
+              card: '#131d33',
+              border: 'rgba(255, 255, 255, 0.08)',
+            },
+            cyan: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/virenesis_icon_logo.png">
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-[#0b1120] text-slate-200 min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased virenesis-grid-bg">
+  
+  <!-- Subtle Technical Atmosphere -->
+  <div class="virenesis-atmosphere"></div>
+
+  <!-- Header Navigation -->
+  <header class="relative z-10 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-xl sticky top-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between py-3">
+      <!-- Logo & Branding (Virenesis Official Hub Standard) -->
+      <a href="/hrportal" class="flex items-center space-x-3 group" title="Return to HR Ecosystem Portal">
+        <div class="relative w-9 h-9 rounded-xl overflow-hidden bg-[#0a0f1d] flex items-center justify-center border border-cyan-500/30 group-hover:border-cyan-400 transition-colors shadow-md shadow-cyan-950/50">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-6 h-6 object-contain" />
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm font-sans tracking-widest font-bold text-slate-100 uppercase group-hover:text-cyan-300 transition-colors">
+              Virenesis
+            </span>
+            <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/50">
+              TALENT // AIRFLOW
+            </span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-500 hidden sm:block">
+            AI & Automation Recruitment Engine
+          </span>
+        </div>
+      </a>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center space-x-2 text-xs font-mono">
+        <a href="/hrportal" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 flex items-center space-x-1.5 transition font-semibold" title="Return to central HR Ecosystem Portal">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>HR PORTAL</span>
+        </a>
+        <a href="/hrportal/talentairflow/job-requirements" class="px-3 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center space-x-1.5 transition font-semibold">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>ROLE QUALIFICATIONS</span>
+        </a>
+        <a href="/hrportal/talentairflow/answer-keys" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1.5 transition font-semibold">
+          <i data-lucide="key" class="w-3.5 h-3.5"></i>
+          <span>MASTER ANSWER KEYS</span>
+        </a>
+        <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center space-x-1.5 transition font-semibold cursor-pointer">
+          <i data-lucide="settings" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>SETTINGS</span>
+        </button>
+        <a href="/assessment" target="_blank" class="px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center space-x-1.5 transition font-semibold">
+          <i data-lucide="award" class="w-3.5 h-3.5"></i>
+          <span>EXAMS</span>
+        </a>
+        <a href="/apply" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 flex items-center space-x-1.5 transition">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>APPLY</span>
+        </a>
+        <div class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>DB CONNECTED</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    
+    <!-- Top Stats Row (6 Metric Cards) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 font-mono">
+      <div class="tech-card rounded-xl p-4 shadow">
+        <p class="text-[10px] text-slate-400 uppercase tracking-wider">TOTAL APPLICANTS</p>
+        <p id="stat-total" class="text-2xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="tech-card rounded-xl p-4 shadow">
+        <p class="text-[10px] text-emerald-400 uppercase tracking-wider">SCREENING PASSED</p>
+        <p id="stat-qualified" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="tech-card rounded-xl p-4 shadow">
+        <p class="text-[10px] text-cyan-400 uppercase tracking-wider">FOR ASSESSMENT</p>
+        <p id="stat-assessment" class="text-2xl font-bold text-cyan-400 mt-1">0</p>
+      </div>
+      <div class="tech-card rounded-xl p-4 shadow">
+        <p class="text-[10px] text-indigo-400 uppercase tracking-wider">MEETS SCHEDULED</p>
+        <p id="stat-meets" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
+      </div>
+      <div class="tech-card rounded-xl p-4 shadow border border-emerald-500/30 bg-emerald-500/5">
+        <p class="text-[10px] text-emerald-400 uppercase tracking-wider font-bold">HIRED / ONBOARDED</p>
+        <p id="stat-hired" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="tech-card rounded-xl p-4 shadow">
+        <p class="text-[10px] text-rose-400 uppercase tracking-wider">DISQUALIFIED</p>
+        <p id="stat-disqualified" class="text-2xl font-bold text-rose-400 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Candidate Pipeline Table Card -->
+    <div class="tech-card rounded-xl shadow-xl overflow-hidden">
+      
+      <!-- Table Header Bar with Filters & Refresh -->
+      <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h3 class="text-sm font-bold text-white font-mono uppercase">Candidate Evaluation Records</h3>
+            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="live-refresh-text">Live (8s)</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Manage pipeline stages, post-interview reviews, and skill assessments</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+          <!-- Position Filter -->
+          <select id="filter-position" onchange="filterCandidatesTable()"
+            class="bg-[#0b1120] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 cursor-pointer">
+            <option value="ALL">ALL POSITIONS</option>
+            <option value="Data Engineer">Data Engineer</option>
+            <option value="AI Specialist">AI Specialist</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="Virtual Assistant">Virtual Assistant</option>
+            <option value="Bookkeeping">Bookkeeping</option>
+          </select>
+
+          <!-- Status Filter -->
+          <select id="filter-status" onchange="filterCandidatesTable()"
+            class="bg-[#0b1120] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 cursor-pointer">
+            <option value="ALL">ALL PIPELINE STAGES</option>
+            <option value="STAGE_SCREENING">Stage 1: Screening</option>
+            <option value="STAGE_INTERVIEW">Stage 2: Interview</option>
+            <option value="STAGE_ASSESSMENT">Stage 3: Assessment</option>
+            <option value="STAGE_BG_CHECK">Stage 4: Background Check</option>
+            <option value="STAGE_READY">Stage 5: Ready for Onboarding / Hired</option>
+            <option value="STAGE_REJECTED">Rejected Candidates</option>
+          </select>
+
+          <!-- Active Refresh Button -->
+          <button onclick="fetchCandidates(true)" id="btn-manual-refresh" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-xs text-slate-200 border border-slate-700 flex items-center space-x-1.5 transition font-semibold cursor-pointer">
+            <i data-lucide="refresh-cw" id="refresh-icon" class="w-3.5 h-3.5"></i>
+            <span id="refresh-btn-label">Refresh</span>
+          </button>
+
+          <!-- System Activity & Audit Logs Button (Logo/Icon Only - Read-Only) -->
+          <button onclick="openActivityLogsModal()" id="btn-activity-logs" title="System Audit & Activity Logs (Read-Only & Immutable)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-cyan-400 border border-slate-700 transition cursor-pointer flex items-center justify-center">
+            <i data-lucide="scroll-text" class="w-4 h-4 text-cyan-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto w-full border-t border-slate-800/80">
+        <table class="w-full text-left text-xs min-w-[1240px] border-collapse table-fixed">
+          <thead class="bg-[#0b1120]/90 text-slate-400 uppercase tracking-wider font-mono text-[10px] border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3.5 w-[26%] min-w-[250px] text-left">Candidate Profile & Ref ID</th>
+              <th class="px-4 py-3.5 w-[13%] min-w-[120px] text-left">Target Position</th>
+              <th class="px-4 py-3.5 w-[6%] min-w-[60px] text-left">Tenure</th>
+              <th class="px-4 py-3.5 w-[7%] min-w-[70px] text-left">Fit Score</th>
+              <th class="px-4 py-3.5 w-[15%] min-w-[145px] text-left">Pipeline Stage</th>
+              <th class="px-4 py-3.5 w-[15%] min-w-[145px] text-left">Interview</th>
+              <th class="px-4 py-3.5 w-[18%] min-w-[190px] text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="candidates-table-body" class="divide-y divide-slate-800/60">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-slate-500 font-mono">
+                Loading candidate records...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: Evaluation Result & Interview Status Updater -->
+  <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-150">
+    <div class="bg-[#0f172a] border border-slate-800 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-[#0f172a]/95 backdrop-blur-md z-10">
+        <div class="flex items-center space-x-3">
+          <div id="modal-decision-icon" class="w-9 h-9 rounded-lg flex items-center justify-center text-white border">
+            <!-- Injected via JS -->
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 id="modal-candidate-name" class="text-base font-bold text-white">Candidate Name</h3>
+              <span id="modal-decision-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider">
+                QUALIFIED
+              </span>
+            </div>
+            <p id="modal-candidate-meta" class="text-xs text-slate-400 font-mono">Position Details</p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-6">
+
+        <!-- PASS / FAIL SCREENING DECISION & EXECUTIVE RATIONALE BANNER -->
+        <div id="scorecard-decision-banner" class="p-4 rounded-xl border space-y-1.5 font-mono text-xs">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span id="scorecard-decision-badge" class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider">
+                <!-- QUALIFIED / DISQUALIFIED -->
+              </span>
+              <span class="text-slate-300 font-semibold font-sans">Stage 1 AI Screening Ruling</span>
+            </div>
+            <span class="text-[11px] text-slate-400">Benchmark: 70.0% Required</span>
+          </div>
+          <p id="scorecard-decision-narrative" class="text-xs text-slate-300 font-sans leading-relaxed pt-1">
+            <!-- Dynamic narrative explaining why candidate passed or failed -->
+          </p>
+        </div>
+
+        <!-- TABULATED 4-PILLAR SCREENING EVALUATION MATRIX -->
+        <div class="bg-[#0b1120] border border-slate-800 rounded-xl overflow-hidden space-y-2">
+          <div class="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <h4 class="mono-label text-white flex items-center space-x-2">
+              <i data-lucide="table" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>TABULATED SCREENING SCORE BREAKDOWN & FINDINGS</span>
+            </h4>
+            <span class="text-[11px] font-mono text-slate-400">Composite Threshold: 70/100</span>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-slate-900/90 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-800">
+                <tr>
+                  <th class="px-3.5 py-2.5">Evaluation Pillar</th>
+                  <th class="px-3 py-2.5 text-center">Weight</th>
+                  <th class="px-3 py-2.5 text-center">Awarded Score</th>
+                  <th class="px-3 py-2.5 text-center">Pillar Status</th>
+                  <th class="px-4 py-2.5">Findings & Analysis</th>
+                </tr>
+              </thead>
+              <tbody id="scorecard-matrix-tbody" class="divide-y divide-slate-800/60 font-sans text-xs">
+                <!-- Injected dynamically via JS -->
+              </tbody>
+              <tfoot class="bg-slate-900/90 border-t border-slate-700 font-mono text-xs font-bold text-white">
+                <tr>
+                  <td class="px-3.5 py-2.5">OVERALL COMPOSITE SCORE</td>
+                  <td class="px-3 py-2.5 text-center text-cyan-400">100%</td>
+                  <td id="scorecard-total-awarded" class="px-3 py-2.5 text-center text-base font-extrabold text-emerald-400">0 / 100</td>
+                  <td id="scorecard-overall-status" class="px-3 py-2.5 text-center">
+                    <!-- PASS / FAIL -->
+                  </td>
+                  <td id="scorecard-overall-summary" class="px-4 py-2.5 text-xs text-slate-300 font-normal font-sans">
+                    <!-- Summary text -->
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- UPLOADED RESUME PDF VIEWER & ATTACHMENT CARD -->
+        <div class="bg-[#0b1120] border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-mono font-bold text-white flex items-center space-x-2">
+                  <span>UPLOADED RESUME ATTACHMENT</span>
+                </h4>
+                <p id="scorecard-resume-filename" class="text-[11px] text-slate-400 font-mono">Resume.pdf</p>
+              </div>
+            </div>
+
+            <!-- Resume Action Links -->
+            <div class="flex items-center space-x-2 font-mono text-xs">
+              <a id="scorecard-resume-view-btn" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition flex items-center space-x-1.5 shadow-md shadow-indigo-600/20">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Open PDF Fullscreen</span>
+              </a>
+              <a id="scorecard-resume-download-btn" href="#" download class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center space-x-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Download</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Embedded Resume PDF / Text Previewer Frame -->
+          <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <iframe id="scorecard-resume-iframe" src="about:blank" class="w-full h-80 bg-slate-950 border-0 rounded-xl" title="Uploaded Resume Preview"></iframe>
+            <div id="scorecard-resume-text-fallback" class="hidden p-4 max-h-80 overflow-y-auto text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Strengths & Gaps -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Strengths -->
+          <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-lg p-3.5">
+            <h4 class="mono-label text-emerald-400 flex items-center space-x-1.5 mb-2">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+              <span>KEY IDENTIFIED STRENGTHS</span>
+            </h4>
+            <ul id="modal-strengths-list" class="space-y-1 text-xs text-slate-300 font-sans">
+            </ul>
+          </div>
+
+          <!-- Gaps -->
+          <div class="bg-rose-950/20 border border-rose-500/30 rounded-lg p-3.5">
+            <h4 class="mono-label text-rose-400 flex items-center space-x-1.5 mb-2">
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+              <span>GAPS & RED FLAGS (WHY FAILED / RISKS)</span>
+            </h4>
+            <ul id="modal-gaps-list" class="space-y-1 text-xs text-slate-300 font-sans">
+            </ul>
+          </div>
+        </div>
+
+        <!-- INTERVIEW STATUS & ASSESSMENT ADVANCEMENT ACTION CARD -->
+        <div id="modal-interview-control-card" class="p-4 rounded-lg bg-[#0b1120] border border-cyan-500/30 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-mono font-bold text-white flex items-center space-x-2">
+                <i data-lucide="user-check" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span class="uppercase">Interview Outcome & Assessment Routing</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Record interviewer decision. Selecting "Passed" advances candidate to <b>For Assessment</b>.</p>
+            </div>
+            <span id="modal-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wide">
+              STATUS: INTERVIEW_SCHEDULED
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 font-mono text-xs">
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] uppercase text-slate-400 mb-1">Interview Outcome:</label>
+              <select id="modal-interview-outcome-select" 
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 cursor-pointer">
+                <option value="PENDING">⏳ Scheduled / Pending</option>
+                <option value="PASSED">✅ Passed &rarr; For Assessment</option>
+                <option value="FAILED">❌ Failed (Reject)</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] uppercase text-slate-400 mb-1">Feedback Notes:</label>
+              <input type="text" id="modal-interview-notes-input" placeholder="e.g. Strong data architecture, send exam link"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500 font-sans">
+            </div>
+
+            <div class="sm:col-span-2 flex items-end">
+              <button onclick="saveInterviewOutcomeModal()" id="btn-save-interview" class="w-full py-1.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition flex items-center justify-center space-x-1 cursor-pointer">
+                <span>UPDATE</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Trigger Section -->
+        <div id="modal-action-section" class="bg-[#0b1120] border border-slate-800 rounded-lg p-4 space-y-3">
+          <h4 class="mono-label text-white flex items-center space-x-2">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Google Meet & Invitation Dispatch</span>
+          </h4>
+
+          <!-- Google Meet Box -->
+          <div id="modal-meet-box" class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-5 h-5 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <i data-lucide="video" class="w-3 h-3"></i>
+                </div>
+                <span class="text-xs font-semibold text-white font-mono">Google Meet Room</span>
+              </div>
+              <a id="modal-meet-url" href="#" target="_blank" class="text-xs text-cyan-400 hover:text-cyan-300 underline font-mono flex items-center space-x-1">
+                <span>Join Room</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+            <div id="modal-time-slots" class="text-xs text-slate-400 space-y-1 pl-7 font-mono">
+            </div>
+          </div>
+
+          <!-- Email Draft -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="mono-label text-[10px]">Email Dispatch Draft:</span>
+              <button onclick="copyModalEmailDraft()" class="text-xs font-mono text-cyan-400 hover:text-cyan-300 flex items-center space-x-1 cursor-pointer">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                <span id="modal-copy-btn-text">Copy Email</span>
+              </button>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300 whitespace-pre-wrap max-h-48 overflow-y-auto leading-relaxed" id="modal-email-body">
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-[#0f172a] flex justify-end font-mono text-xs">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">
+          CLOSE SCORECARD
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Executive Candidate Dossier & Final Hiring Decision -->
+  <div id="dossier-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-150">
+    <div class="bg-[#0f172a] border border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative">
+      
+      <!-- Dossier Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-[#0f172a]/95 backdrop-blur-md z-10">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 id="dossier-candidate-name" class="text-lg font-bold text-white">Alex Mercer</h3>
+              <span id="dossier-current-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                READY FOR FINAL DECISION
+              </span>
+            </div>
+            <p id="dossier-meta" class="text-xs text-slate-400 font-mono">Senior Data Engineer • Candidate ID #1</p>
+          </div>
+        </div>
+        <button onclick="closeDossierModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Dossier Body -->
+      <div class="p-6 space-y-6">
+
+        <!-- 4-Stage Visual Progress Bar -->
+        <div class="bg-[#0b1120] border border-slate-800 rounded-xl p-4">
+          <span class="mono-label text-[10px] block mb-3">RECRUITMENT LIFECYCLE AUDIT TRAIL:</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono" id="dossier-stage-tracker">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 4-Stage Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Stage 1 Card: AI Screening -->
+          <div class="p-4 rounded-xl bg-[#0b1120] border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="font-bold text-white font-mono text-xs">STAGE 1: AI RESUME SCREENING</span>
+              </div>
+              <span id="dossier-s1-score" class="font-mono text-xs font-bold text-amber-400">85% Fit</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1.5 font-sans" id="dossier-s1-body">
+              <!-- JS Populated -->
+            </div>
+          </div>
+
+          <!-- Stage 2 Card: Panel Interview -->
+          <div class="p-4 rounded-xl bg-[#0b1120] border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span class="font-bold text-white font-mono text-xs">STAGE 2: PANEL INTERVIEW</span>
+              </div>
+              <span id="dossier-s2-outcome" class="font-mono text-xs font-bold text-cyan-400">PASSED</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1.5 font-sans" id="dossier-s2-body">
+              <!-- JS Populated -->
+            </div>
+          </div>
+
+          <!-- Stage 3 Card: Technical Exam -->
+          <div class="p-4 rounded-xl bg-[#0b1120] border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                <span class="font-bold text-white font-mono text-xs">STAGE 3: 30-Q TECHNICAL EXAM</span>
+              </div>
+              <span id="dossier-s3-score" class="font-mono text-xs font-bold text-indigo-400">86.7% (26/30)</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1.5 font-sans" id="dossier-s3-body">
+              <!-- JS Populated -->
+            </div>
+          </div>
+
+          <!-- Stage 4 Card: Reference Feedbacks -->
+          <div class="p-4 rounded-xl bg-[#0b1120] border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="font-bold text-white font-mono text-xs">STAGE 4: CHARACTER REFERENCES</span>
+              </div>
+              <span id="dossier-s4-status" class="font-mono text-xs font-bold text-emerald-400">2/2 RECEIVED</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1.5 font-sans" id="dossier-s4-body">
+              <!-- JS Populated -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Synthesized AI Executive Summary & Decision Brief -->
+        <div class="p-5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+          <div class="flex items-center space-x-2 text-cyan-400 font-mono font-bold text-xs">
+            <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+            <span>SYNTHESIZED AI EXECUTIVE HIRING SUMMARY:</span>
+          </div>
+          <div id="dossier-executive-summary" class="text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
+            <!-- JS Populated -->
+          </div>
+        </div>
+
+        <!-- Decision Input Notes -->
+        <div class="space-y-2">
+          <label class="mono-label text-xs">Executive Decision Notes & Offer Terms (Saved to SQLite & Google Sheets):</label>
+          <textarea id="dossier-decision-notes" rows="2" placeholder="e.g., Approved for Hire. Extended offer at $95k with standard benefits. Start date set for next month."
+            class="w-full bg-[#0b1120] border border-slate-700 rounded-lg p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"></textarea>
+        </div>
+
+      </div>
+
+      <!-- Dossier Footer Action Bar -->
+      <div class="p-5 border-t border-slate-800 bg-[#0f172a] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs sticky bottom-0 z-10">
+        <button onclick="closeDossierModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          CLOSE DOSSIER
+        </button>
+
+        <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+          <button id="btn-dossier-reject" onclick="submitFinalDecision('REJECT')" class="px-4 py-2.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold transition flex items-center space-x-1.5">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+            <span>REJECT CANDIDATE</span>
+          </button>
+          
+          <button id="btn-dossier-hire" onclick="submitFinalDecision('HIRE')" class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/20 transition flex items-center space-x-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>READY FOR ONBOARDING (HIRE)</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Integrations & Settings (Environment Variables & Backend APIs) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-150">
+    <div class="bg-[#0f172a] border border-slate-800 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-[#0f172a]/95 backdrop-blur-md z-10">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <i data-lucide="server" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white font-mono uppercase">Backend Integrations & API Monitor</h3>
+            <p class="text-xs text-slate-400">Managed securely via environment variables and serverless backend routes</p>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Settings Tabs Navigation -->
+      <div class="px-6 pt-4 border-b border-slate-800 flex items-center space-x-4 font-mono text-xs overflow-x-auto">
+        <button onclick="switchSettingsTab('n8n')" id="tab-btn-n8n" class="pb-3 border-b-2 border-orange-400 text-orange-400 font-bold flex items-center space-x-1.5 transition cursor-pointer shrink-0">
+          <i data-lucide="workflow" class="w-4 h-4"></i>
+          <span>1. N8N AUTOMATION (ENV VARIABLES)</span>
+        </button>
+        <button onclick="switchSettingsTab('sheets')" id="tab-btn-sheets" class="pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold flex items-center space-x-1.5 transition cursor-pointer shrink-0">
+          <i data-lucide="table" class="w-4 h-4"></i>
+          <span>2. GOOGLE SHEETS MIRROR</span>
+        </button>
+        <button onclick="switchSettingsTab('apis')" id="tab-btn-apis" class="pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold flex items-center space-x-1.5 transition cursor-pointer shrink-0">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>3. REST API ENDPOINTS CATALOG</span>
+        </button>
+        <button onclick="switchSettingsTab('candidates')" id="tab-btn-candidates" class="pb-3 border-b-2 border-transparent text-slate-400 hover:text-rose-400 font-bold flex items-center space-x-1.5 transition cursor-pointer shrink-0">
+          <i data-lucide="user-x" class="w-4 h-4 text-rose-400"></i>
+          <span>4. CANDIDATE MANAGEMENT & PURGE</span>
+        </button>
+      </div>
+
+      <!-- Settings Modal Body -->
+      <div class="p-6 space-y-6">
+
+        <!-- TAB 1: N8N AUTOMATION WEBHOOKS (ENV VARIABLES) -->
+        <div id="tab-content-n8n" class="space-y-4 font-mono text-xs">
+          <div class="p-4 bg-[#0b1120] border border-slate-800 rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>ENVIRONMENT CONFIGURED</span>
+                </span>
+                <span class="text-xs text-slate-300 font-semibold">4/4 Lifecycle Webhooks Managed Server-Side</span>
+              </div>
+              <span class="text-[10px] text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">Netlify / Production Ready</span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-sans leading-relaxed">
+              All automation endpoints are resolved securely through backend environment variables (<code>.env</code> / Netlify Environment Variables). Raw URLs are protected against client-side exposure.
+            </p>
+          </div>
+
+          <!-- n8n Feedback Box -->
+          <div id="n8n-status-box" class="hidden p-3 rounded-lg text-xs font-mono flex items-center justify-between">
+            <span id="n8n-status-text"></span>
+          </div>
+
+          <!-- 4 Webhook Status Cards with Instant Test Actions -->
+          <div id="n8n-webhooks-list" class="space-y-3">
+            <!-- Injected dynamically via JS or pre-rendered -->
+            <div class="bg-[#0b1120] p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center space-x-2">
+                  <span class="text-orange-400 font-bold">1. STAGE 1: CANDIDATE APPLICATION & 15-MIN CALENDAR</span>
+                  <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">N8N_WEBHOOK_URL</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-sans">Automated AI resume screening, 4-pillar scoring, and Google Meet scheduling.</p>
+                <div class="text-[11px] text-slate-500 font-mono">Endpoint: <span class="text-slate-400">https://n8n.srv1410461.hstgr.cloud/.../virenesis-application-webhook</span></div>
+              </div>
+              <button onclick="testN8nWebhook()" id="n8n-test-btn" class="px-3.5 py-2 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 text-xs font-bold transition flex items-center space-x-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Test Dispatch</span>
+              </button>
+            </div>
+
+            <div class="bg-[#0b1120] p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center space-x-2">
+                  <span class="text-cyan-400 font-bold">2. STAGE 2: INTERVIEW OUTCOME & ASSESSMENT DISPATCH</span>
+                  <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">N8N_INTERVIEW_WEBHOOK_URL</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-sans">Dispatches official Passed/Failed interview outcome and 30-Q assessment room link.</p>
+                <div class="text-[11px] text-slate-500 font-mono">Endpoint: <span class="text-slate-400">https://n8n.srv1410461.hstgr.cloud/.../virenesis-interview-status-webhook</span></div>
+              </div>
+              <button onclick="testN8nInterviewPassedWebhook()" id="n8n-test-interview-btn" class="px-3.5 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition flex items-center space-x-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Test Dispatch</span>
+              </button>
+            </div>
+
+            <div class="bg-[#0b1120] p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center space-x-2">
+                  <span class="text-emerald-400 font-bold">3. STAGE 3: ASSESSMENT RESULT & BG-CHECK INVITATION</span>
+                  <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">N8N_ASSESSMENT_WEBHOOK_URL</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-sans">Automated 30-question scoring, 70% threshold check, and background check form invite.</p>
+                <div class="text-[11px] text-slate-500 font-mono">Endpoint: <span class="text-slate-400">https://n8n.srv1410461.hstgr.cloud/.../virenesis-assessment-result-webhook</span></div>
+              </div>
+              <button onclick="testN8nAssessmentPassedWebhook()" id="n8n-test-assessment-btn" class="px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition flex items-center space-x-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Test Dispatch</span>
+              </button>
+            </div>
+
+            <div class="bg-[#0b1120] p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center space-x-2">
+                  <span class="text-purple-400 font-bold">4. STAGE 4: BACKGROUND CHECK & REFERENCE SURVEYS</span>
+                  <span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">N8N_BACKGROUND_CHECK_WEBHOOK_URL</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-sans">Dispatches confidential 5-question evaluation questionnaires directly to referees.</p>
+                <div class="text-[11px] text-slate-500 font-mono">Endpoint: <span class="text-slate-400">https://n8n.srv1410461.hstgr.cloud/.../virenesis-background-check-webhook</span></div>
+              </div>
+              <button onclick="testN8nBackgroundCheckWebhook()" id="n8n-test-bgcheck-btn" class="px-3.5 py-2 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold transition flex items-center space-x-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Test Dispatch</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GOOGLE SHEETS MIRROR -->
+        <div id="tab-content-sheets" class="hidden space-y-4 font-mono text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#0b1120] border border-slate-800 rounded-xl">
+            <div class="space-y-1">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-1 rounded text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>MIRROR ACTIVE</span>
+                </span>
+                <span class="text-xs text-slate-300 font-semibold">Live Enterprise Candidate Database Sync</span>
+              </div>
+              <p class="text-[11px] text-slate-400 font-sans">Env Variable: <code>GOOGLE_SHEET_WEBHOOK_URL</code></p>
+            </div>
+            
+            <div class="flex items-center gap-2 font-mono text-xs">
+              <button onclick="syncAllToSheets()" id="sync-btn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition flex items-center space-x-1.5 cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span id="sync-btn-text">Sync All to Sheets</span>
+              </button>
+              <a href="/api/export-csv" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center space-x-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Sync Status Feedback Box -->
+          <div id="sync-status-box" class="hidden p-3 rounded-lg text-xs font-mono flex items-center justify-between">
+            <span id="sync-status-text"></span>
+          </div>
+
+          <!-- Apps Script Code Accordion -->
+          <details class="bg-[#0b1120] border border-slate-800 rounded-xl p-4 text-xs text-slate-300">
+            <summary class="font-mono font-semibold text-slate-200 cursor-pointer flex items-center space-x-1.5">
+              <i data-lucide="code" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>View Google Apps Script Webhook Handler (Code.gs)</span>
+            </summary>
+            <div class="mt-3 space-y-2 text-slate-400">
+              <div class="relative mt-2">
+                <pre id="apps-script-code" class="p-3 bg-slate-900 border border-slate-800 rounded-lg text-[11px] font-mono text-emerald-400 overflow-x-auto max-h-48"></pre>
+                <button onclick="copyAppsScriptCode()" class="absolute top-2 right-2 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-mono border border-slate-700 cursor-pointer">
+                  Copy Code
+                </button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB 3: REST API ENDPOINTS CATALOG -->
+        <div id="tab-content-apis" class="hidden space-y-4 font-mono text-xs">
+          <div class="p-4 bg-[#0b1120] border border-slate-800 rounded-xl flex items-center justify-between">
+            <div class="space-y-0.5">
+              <span class="text-cyan-400 font-bold">NEXT.JS 16 APPS ROUTER REST API CATALOG</span>
+              <p class="text-[11px] text-slate-400 font-sans">Full serverless backend endpoints active and available for integrations</p>
+            </div>
+            <span class="px-2 py-1 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">11 Endpoints Healthy</span>
+          </div>
+
+          <div class="bg-[#0b1120] border border-slate-800 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[11px]">
+                <tr>
+                  <th class="p-3">HTTP METHOD</th>
+                  <th class="p-3">ENDPOINT ROUTE</th>
+                  <th class="p-3">DESCRIPTION</th>
+                  <th class="p-3 text-right">STATUS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 text-[11px]">
+                <tr>
+                  <td class="p-3 text-cyan-400 font-bold">GET / POST</td>
+                  <td class="p-3 text-white">/api/candidates</td>
+                  <td class="p-3 text-slate-400 font-sans">Pipeline candidate store & candidate intake</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-cyan-400 font-bold">GET</td>
+                  <td class="p-3 text-white">/api/candidates/[id]/scorecard</td>
+                  <td class="p-3 text-slate-400 font-sans">Tabulated 4-pillar scorecard breakdown & resume viewer</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-cyan-400 font-bold">GET</td>
+                  <td class="p-3 text-white">/api/candidates/[id]/dossier</td>
+                  <td class="p-3 text-slate-400 font-sans">Executive hiring decision dossier & reference evaluations</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-amber-400 font-bold">PATCH</td>
+                  <td class="p-3 text-white">/api/candidates/[id]/interview-status</td>
+                  <td class="p-3 text-slate-400 font-sans">Updates interview outcome and triggers assessment invite</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-emerald-400 font-bold">POST</td>
+                  <td class="p-3 text-white">/api/candidates/[id]/final-decision</td>
+                  <td class="p-3 text-slate-400 font-sans">Final hiring offer action (Hire / Onboard)</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-purple-400 font-bold">POST</td>
+                  <td class="p-3 text-white">/api/assessments/verify-access</td>
+                  <td class="p-3 text-slate-400 font-sans">Single-attempt authentication & question bank protection</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-purple-400 font-bold">POST</td>
+                  <td class="p-3 text-white">/api/assessments/submit</td>
+                  <td class="p-3 text-slate-400 font-sans">30-question assessment grading & auto-evaluator</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-blue-400 font-bold">GET</td>
+                  <td class="p-3 text-white">/api/assessments/[role_slug]</td>
+                  <td class="p-3 text-slate-400 font-sans">Role-specific 30-question assessment suite</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-emerald-400 font-bold">POST</td>
+                  <td class="p-3 text-white">/api/background-check/submit</td>
+                  <td class="p-3 text-slate-400 font-sans">Character references nomination intake</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-emerald-400 font-bold">POST</td>
+                  <td class="p-3 text-white">/api/reference-check/submit</td>
+                  <td class="p-3 text-slate-400 font-sans">Confidential 5-question referee evaluation response</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-orange-400 font-bold">POST</td>
+                  <td class="p-3 text-white">/api/webhooks/application</td>
+                  <td class="p-3 text-slate-400 font-sans">Candidate application intake proxy with n8n dispatch</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-rose-400 font-bold">DELETE</td>
+                  <td class="p-3 text-white">/api/candidates/[id]</td>
+                  <td class="p-3 text-slate-400 font-sans">Purge candidate record, assessment token & cloud store entry</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">200 OK</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: CANDIDATE MANAGEMENT & UNIQUE ID PURGE -->
+        <div id="tab-content-candidates" class="hidden space-y-4 font-mono text-xs">
+          <div class="p-4 bg-[#0b1120] border border-rose-500/30 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold">
+                  DATABASE LIFECYCLE CONTROL
+                </span>
+                <span class="text-xs text-white font-bold">Permanent Candidate Record & Token Purge</span>
+              </div>
+              <p class="text-[11px] text-slate-400 font-sans">
+                Deleting a candidate permanently removes their record from cloud storage and revokes their assessment authorization token immediately.
+              </p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <input type="text" id="purge-search-input" oninput="filterCandidatePurgeList()" placeholder="Search ID / Name / Email..." 
+                class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-rose-500">
+            </div>
+          </div>
+
+          <!-- Purge Feedback Box -->
+          <div id="purge-status-box" class="hidden p-3 rounded-lg text-xs font-mono flex items-center justify-between">
+            <span id="purge-status-text"></span>
+          </div>
+
+          <!-- Candidate Purge Table -->
+          <div class="bg-[#0b1120] border border-slate-800 rounded-xl overflow-hidden max-h-96 overflow-y-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[10px] tracking-wider uppercase sticky top-0 bg-slate-900/95 backdrop-blur-sm z-10">
+                <tr>
+                  <th class="p-3">Candidate ID</th>
+                  <th class="p-3">Name & Email</th>
+                  <th class="p-3">Gender</th>
+                  <th class="p-3">Position</th>
+                  <th class="p-3">Stage</th>
+                  <th class="p-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="purge-candidates-table-body" class="divide-y divide-slate-800/60 text-[11px]">
+                <tr>
+                  <td colspan="6" class="p-6 text-center text-slate-500 font-mono">
+                    Loading candidate management list...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Settings Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-[#0f172a] flex justify-between items-center sticky bottom-0 z-10 font-mono text-xs">
+        <span class="text-slate-500 text-[11px]">System Status: <b class="text-emerald-400">All Systems Operational</b></span>
+        <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          CLOSE SETTINGS
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: System Audit & Activity Logs (Untouchable / Read-Only) -->
+  <div id="activity-logs-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden opacity-0 transition-opacity duration-150">
+    <div class="bg-[#0f172a] border border-cyan-500/30 rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl shadow-cyan-950/40 relative flex flex-col">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 bg-[#0b1120] flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2.5">
+              <h3 class="text-base font-bold text-white font-mono uppercase tracking-wide">System Audit & Activity Logs</h3>
+              <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center space-x-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span>IMMUTABLE • READ-ONLY</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 font-mono mt-0.5">Cryptographically logged timeline of candidate intake, evaluations, exam attempts, and system events</p>
+          </div>
+        </div>
+        <button onclick="closeActivityLogsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Controls / Filter Bar -->
+      <div class="p-4 bg-slate-900/90 border-b border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs">
+        <div class="flex items-center space-x-2 w-full sm:w-auto">
+          <input type="text" id="logs-search-input" oninput="filterActivityLogs()" placeholder="Search logs (Candidate, Event, Text)..."
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 w-full sm:w-80">
+          
+          <select id="logs-event-filter" onchange="filterActivityLogs()"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500 cursor-pointer">
+            <option value="ALL">ALL EVENT TYPES</option>
+            <option value="INTAKE">Candidate Intake</option>
+            <option value="INTERVIEW">Interview Status</option>
+            <option value="EXAM_ACCESS">Exam Access</option>
+            <option value="EXAM_SUBMIT">Exam Submission</option>
+            <option value="DECISION">Executive Decision</option>
+            <option value="PURGE">Candidate Purge</option>
+            <option value="SYSTEM">System Events</option>
+          </select>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <span id="logs-count-badge" class="text-slate-400 text-[11px]">Total Events: <b class="text-cyan-400">0</b></span>
+          <button onclick="fetchActivityLogs(true)" title="Refresh Logs" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700 flex items-center space-x-1 transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Logs Table Body (Scrollable & Uneditable) -->
+      <div class="p-4 flex-1 overflow-y-auto max-h-[60vh] bg-[#070c17]">
+        <div class="border border-slate-800 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs border-collapse table-fixed font-mono">
+            <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-800 sticky top-0 bg-slate-900/95 backdrop-blur-sm z-10">
+              <tr>
+                <th class="p-3 w-[22%] min-w-[190px]">Timestamp (UTC / Local)</th>
+                <th class="p-3 w-[15%] min-w-[130px]">Event Type</th>
+                <th class="p-3 w-[18%] min-w-[150px]">Target Candidate</th>
+                <th class="p-3 w-[33%] min-w-[280px]">Audit Details & Action Payload</th>
+                <th class="p-3 w-[12%] min-w-[100px] text-right">Actor</th>
+              </tr>
+            </thead>
+            <tbody id="activity-logs-table-body" class="divide-y divide-slate-800/50 text-[11px]">
+              <tr>
+                <td colspan="5" class="p-8 text-center text-slate-500">
+                  Loading system activity audit trail...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-[#0f172a] flex justify-between items-center sticky bottom-0 z-10 font-mono text-xs">
+        <span class="text-slate-500 text-[11px]">Security Level: <b class="text-cyan-400">Strict Append-Only Ledger</b> (Tamper-Resistant)</span>
+        <button onclick="closeActivityLogsModal()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          CLOSE AUDIT TRAIL
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Frozen Footer (Virenesis Standard) -->
+  <footer class="sticky bottom-0 z-30 border-t border-slate-800/90 bg-[#050811]/95 backdrop-blur-xl py-4 font-mono text-[11px] text-slate-500 shadow-2xl shadow-black/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-6 h-6 rounded-lg bg-[#0a0f1d] border border-cyan-500/30 flex items-center justify-center">
+          <img src="/static/virenesis_icon_logo.png" alt="Virenesis Icon" class="w-3.5 h-3.5 object-contain" />
+        </div>
+        <span class="text-slate-300 font-sans font-semibold uppercase">Virenesis Technologies Inc. // TalentAirflow</span>
+      </div>
+      <div class="flex items-center space-x-2 text-cyan-400/90">
+        <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Engineered by Joel Macaroncio Jr.</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span>SQLITE + REAL-TIME GOOGLE SHEETS SYNC</span>
+        <span>•</span>
+        <a href="/hrportal" class="text-cyan-400 hover:underline">HR PORTAL</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/admin.js?v=5.0"></script>
+</body>
+</html>
